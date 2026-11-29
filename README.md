@@ -1,0 +1,117 @@
+# M19 (1986)
+
+**Status: M19 1.0 complete — boots MS-DOS 2.11 and rebuilt DOS 3.20, runs
+GW-BASIC interactively, and formats/copies floppy images.** The real BIOS
+boots, POST passes, DOS 2.11 loads, and `AUTOEXEC.BAT` runs (`ECHO OFF / CLS /
+P0LOGO.EXE`). The last boot blocker was an emulator CPU bug, not a kernel gap:
+the 8-bit `DEC` clobbered CF, so DOS's `GETTHISDRV` read "bad drive", skipped
+`FATREAD`, and divided by `CLUSFAC=0`. Fixed in `cpu8088._grp45`; full trace in
+`docs/step-f3g-divide-overflow-notes.md`. GTK programs render through the CGA
+and M19 640x400 video paths; `--frame out.png` writes the frame (PPM/PNG, no
+dependencies), and `--window` opens a live Tk view. Keys go to the Keyboard
+organ as set-1 make codes (letters, digits, punctuation, Enter, Space,
+Backspace, Esc, arrows, F1-F10), paced through a key queue so multi-byte
+shift sequences do not coalesce; uppercase and shifted symbols send
+shift make/break, so full ASCII works at the DOS prompt **and in GW-BASIC's
+line editor**. Port 0x60 is modelled as a scancode latch held for the whole
+IRQ1 chain (GW-BASIC INT 09 → DOS wrapper → BIOS INT 09), so every handler
+sees the same make code. Interactive DOS is verified: `--no-autoexec` boots a
+clean `A>`, the date/time prompts accept Enter, and `DIR` lists the GTK disk.
+Floppy images are writable: the FDC implements WRITE DATA and FORMAT TRACK
+with DMA memory→I/O, so DOS `FORMAT B:` and `COPY HELLO.BAS B:` work.
+`--disk-b` inserts a second drive (a missing path starts blank) and
+`--save-disk`/`--save-disk-b` write the changed raw images on exit. The
+640×400 mode uses the BIOS-decoded `3DBh` bit1 select and the M24/M21
+four-row-segment layout (see `docs/step-g1-notes.md`–`step-g3-notes.md`).
+A rebuilt 360 KB **DOS 3.20**
+image (Olivetti OEM Rev 3.27) boots too and carries GW-BASIC 3.16,
+`FORMAT.COM`/`SYS.COM`, `HELLO.BAS`, and the period `PEROS.BAS`/`HIPHOP.BAS`
+(`tools/mkdos320.py`, `docs/dos320/`).
+
+`m19/` package: 8088 CPU core (full base instruction set; V20 extensions
+raise loudly [TBD]), 1 MB segment:offset memory, CGA + Plantronics Colorplus
++ the 640x400 mono video model with the 3DBh M19 control register [C],
+PIC/PIT/DMA/keyboard/FDC organs, machine port bus, and a headless
+`python3 -m m19` runner. Tests: `cd m-19 && python3 -m unittest discover -s tests`.
+
+## Run it
+
+From this folder:
+
+```bash
+python3 -m m19                    # full boot: POST + DOS prompt, ~10 s
+python3 -m m19 --watch            # same, with the screen drawn as it progresses
+python3 -m m19 --steps 2000000    # quick partial POST (~3 s)
+python3 -m m19 --steps 12000000   # run AUTOEXEC/P0LOGO (640x400 graphics)
+python3 -m m19 --steps 12000000 --frame logo.png   # save the final frame
+python3 -m m19 --window           # live Tk window + keyboard (unlimited)
+python3 -m m19 --window --scale 2 # 1280x800 window
+python3 -m m19 --window --no-autoexec # clean A> prompt (Enter for date/time)
+python3 -m m19 --disk disks/M19DOS320.b64 --window  # Enter date/time; GWBASIC; RUN "HELLO"
+python3 -m m19 --disk disks/M19DOS320.b64 --disk-b work.img --save-disk-b work.img --window
+                                   # drive B starts blank; FORMAT B:; saves the result
+python3 -m m19 --no-disk          # ROM POST only, drive A empty
+```
+
+The screen is printed as CP437 text on stdout; a one-line summary (steps,
+wall time, instruction rate, stop reason) goes to stderr. `--frame out.png`
+(or `.ppm`) writes the final frame with no third-party dependencies: text
+modes render through the chargen, and the 640x400 mono / CGA graphics modes
+render as pixels, so the GTK `P0LOGO` screen is viewable. Exit codes: 0 ok,
+2 bad input/configuration, 3 emulator fault. `--bios`, `--chargen` and
+`--disk` accept raw binaries or the repo's `.b64` form; IMD images are
+decoded automatically. With no arguments the runner uses the in-repo
+artifacts in `roms/` and `disks/`.
+
+Performance: the interpreter runs at ~0.8 M instructions/s on CPython 3.15;
+the full 8M-step boot now takes ~10 s (down from ~23 s after the tick/PIT/DMA
+fast paths). `python3 tools/bench.py` reports a tight-loop and boot rate.
+PyPy is the cheapest next lever; a dispatch-table core is the structural step.
+
+## Documentation
+
+- [`docs/user-manual.md`](docs/user-manual.md) — running the emulator: CLI,
+  window, disks, DOS, GW-BASIC, screenshots, tools, troubleshooting.
+- [`docs/reference-manual.md`](docs/reference-manual.md) — architecture,
+  memory/port maps, device models, API, formats, tests, provenance.
+- [`docs/development-guide.md`](docs/development-guide.md) — changing the
+  emulator, trace methodology, artifacts, tests, release checks.
+- [`docs/project-history.md`](docs/project-history.md) — the milestone and
+  bug-hunt narrative behind the current models.
+- [`docs/README.md`](docs/README.md) — the full documentation index.
+
+## Artifacts
+
+- `roms/` — the 16 KB 27128 BIOS ("Resident Diagnostics 3.62") and the 8 KB
+  2764 character generator, committed as base64 [C].
+- `disks/` — the "Getting to know the M19" 360 KB diskette as `.IMD.b64`
+  (decoded by `m19/imd.py`), the Customer Test disk file set, and
+  `M19DOS320.b64` — a rebuilt bootable Olivetti OEM MS-DOS 3.20 + GW-BASIC
+  3.16 image (`tools/mkdos320.py`, provenance in `docs/dos320/README.md`);
+  it carries `GW-BASIC.EXE`, `FORMAT.COM`/`SYS.COM`, `HELLO.BAS` and the
+  period `PEROS.BAS`/`HIPHOP.BAS`.
+- `docs/` — the [documentation index](docs/README.md), the
+  [user manual](docs/user-manual.md), [reference manual](docs/reference-manual.md),
+  [project history](docs/project-history.md), the design spec, source
+  transcriptions, and the step notes for each boot-probe milestone.
+- `tools/snapshot.py` — boot a GTK program and write its active frame
+  (`python3 tools/snapshot.py --program P0MENU --out p0menu.png`) for visual
+  comparison with period captures.
+- `tools/disk.py` — list/extract/add/remove files on an M19 FAT12 image
+  (`python3 tools/disk.py list disks/M19DOS320.b64`).
+- `tools/timing.py` — optional iAPX 86/88 instruction/cycle mix for a run
+  (`python3 tools/timing.py --steps 2000000`); diagnostic only, the PIT keeps
+  the coarse model [TBD].
+
+Machine history: this M19 folder records the founder's own machine — bought
+from HBH Computers (Durban), learned on with GW-BASIC in the late 1980s.
+
+Olivetti's compact entry-level IBM-PC-compatible: 8088 or NEC V20 at 4.77/8 MHz,
+256-640 KB RAM, two 360 KB floppy drives (10/20 MB SCSI hard disk optional),
+CGA + Plantronics Colorplus graphics plus a special 640x400 monochrome mode,
+MS-DOS 2.11/3.1, Concurrent DOS and UCSD p-System. Sold in UK schools as the
+rebadged Acorn M19 (Econet), in France as the LogAbax Persona 1300; the
+ETV 260/500 word processors were M19 derivatives running SWS. [C]
+
+Facts, source leads, and open decisions for this machine live in the root
+[`machines-catalog.md`](../machines-catalog.md).
