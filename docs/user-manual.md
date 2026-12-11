@@ -91,7 +91,7 @@ diskette (`disks/M19GTK.IMD.b64`) to the MS-DOS 2.11 prompt. It stops after
 the final CP437 text screen on stdout. A one-line summary goes to stderr:
 
 ```
-[m19] 8,000,000 steps in 10.2s (0.78 M instr/s), CS:IP=..., screen 40x25 text, stopped on step limit
+[m19] 8,000,000 steps in 10.2s (0.78 M instr/s), CS:IP=..., screen 80x25 text, stopped on step limit
 ```
 
 Because the default boot reaches `AUTOEXEC.BAT`, the screen normally shows the

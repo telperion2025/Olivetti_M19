@@ -18,10 +18,11 @@ from .video import CGA_TEXT_BASE
 FALLBACK_COLS = 80
 FALLBACK_ROWS = 25
 
-# CGA text modes [C]. The M19 BIOS reports mode 1 / 40 columns in the BDA
-# (0x449/0x44A) during POST, while its 3D8h mode register carries a
-# non-standard 0x28 — so the BDA, not the emulated CGA register, is the
-# authority for the text geometry here.
+# CGA text modes [C]. The M19 BIOS picks the boot text mode from the FE2010
+# switch register (port 0x62, read at F000:E0AB): with the DIP 80-col bit
+# set (0x62 = 0x02) it keeps mode 3 / 80 columns (3D8=0x29). The BDA
+# (0x449/0x44A), not the emulated CGA register, is the authority for the
+# text geometry here.
 TEXT_MODES = {0, 1, 2, 3, 7}
 
 

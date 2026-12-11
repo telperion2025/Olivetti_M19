@@ -375,8 +375,10 @@ mode `0x40` (640×400); the discriminator is `3DBh bit1` (`0xA0` vs `0xA2`).
 ### 6.4 Text readout (`display.py`)
 
 `geometry(machine)` prefers the BDA (`0x449` mode, `0x44A` columns): the real
-M19 BIOS posts 40×25 without setting the CGA 80/40 bit. If the BDA is not yet
-initialized, it falls back to `video.resolution()`, then 80×25.
+M19 BIOS picks the boot text mode from the FE2010 switch register (port 0x62,
+read at F000:E0AB) — with the DIP 80-column bit set (0x62 = 0x02) it keeps
+mode 3 / 80×25 (3D8=0x29). If the BDA is not yet initialized, it falls back to
+`video.resolution()`, then 80×25.
 
 `text_rows()` reads the character plane, maps control codes to spaces, and
 decodes bytes ≥ 0x80 as CP437. Attributes are ignored. `text_screen()`

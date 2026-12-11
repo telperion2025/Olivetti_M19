@@ -40,8 +40,9 @@ class TestDisplay(unittest.TestCase):
     """geometry()/text_rows(): the BIOS data area is the text authority."""
 
     def test_bda_40_columns_wins_over_cga_mode_register(self):
-        # The real M19 BIOS posts 40x25 with 3D8h = 0x28 (not a 40/80 mode
-        # byte) and BDA 0x449/0x44A = 01/40; the BDA must win.
+        # With BDA 0x449/0x44A = 01/40 the BDA must win over the CGA mode
+        # register (the M19 boots 80-col via the 0x62 DIP bit, but the BDA
+        # is still the text authority when explicitly set).
         m = M19()
         m.mem.pwrite8(0x449, 0x01)
         m.mem.pwrite8(0x44A, 40)
@@ -122,8 +123,8 @@ class TestCli(unittest.TestCase):
         self.assertIn("steps in", res.stderr)
 
     def test_partial_post_screen_renders(self):
-        # ~1.5M steps, no disk: the POST header lines are on screen.
-        res = run_cli("--no-disk", "--steps", "1500000")
+        # ~2M steps, no disk: the POST header lines are on screen (80-col boot).
+        res = run_cli("--no-disk", "--steps", "2000000")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("Resident Diagnostics", res.stdout)
         self.assertIn("CPU (i8088)  Pass", res.stdout)
