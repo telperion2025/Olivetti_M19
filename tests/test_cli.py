@@ -18,6 +18,8 @@ from pathlib import Path
 from m19 import M19
 from m19.display import geometry, screen_description, text_rows, text_screen
 
+from m19assets import requires_roms_and_gtk
+
 PKG = Path(__file__).resolve().parents[1]
 TEXT_BASE = 0xB8000
 
@@ -85,6 +87,7 @@ class TestCli(unittest.TestCase):
         self.assertIn("--disk-b", res.stdout)
         self.assertIn("--save-disk-b", res.stdout)
 
+    @requires_roms_and_gtk
     def test_bad_bios_is_a_config_error(self):
         with tempfile.TemporaryDirectory() as d:
             bad = Path(d) / "bios.bin"
@@ -93,11 +96,13 @@ class TestCli(unittest.TestCase):
         self.assertEqual(res.returncode, 2)
         self.assertIn("16 KB", res.stderr)
 
+    @requires_roms_and_gtk
     def test_missing_disk_is_a_config_error(self):
         res = run_cli("--disk", "/nonexistent/disk.imd", "--steps", "1")
         self.assertEqual(res.returncode, 2)
         self.assertIn("disk image not found", res.stderr)
 
+    @requires_roms_and_gtk
     def test_blank_drive_b_is_created_and_can_be_saved(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "b-raw.img"
@@ -109,6 +114,7 @@ class TestCli(unittest.TestCase):
             self.assertEqual(out.stat().st_size, 40 * 2 * 9 * 512)
             self.assertEqual(out.read_bytes(), b"\xF6" * (40 * 2 * 9 * 512))
 
+    @requires_roms_and_gtk
     def test_save_disk_writes_the_raw_image(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "a-raw.img"
@@ -116,12 +122,14 @@ class TestCli(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertEqual(out.stat().st_size, 40 * 2 * 9 * 512)
 
+    @requires_roms_and_gtk
     def test_default_artifacts_resolve_and_summary_prints(self):
         res = run_cli("--steps", "2000")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("[m19]", res.stderr)
         self.assertIn("steps in", res.stderr)
 
+    @requires_roms_and_gtk
     def test_partial_post_screen_renders(self):
         # ~2M steps, no disk: the POST header lines are on screen (80-col boot).
         res = run_cli("--no-disk", "--steps", "2000000")
@@ -130,6 +138,7 @@ class TestCli(unittest.TestCase):
         self.assertIn("CPU (i8088)  Pass", res.stdout)
         self.assertIn("Interrupts   Pass", res.stdout)
 
+    @requires_roms_and_gtk
     def test_frame_output_written(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "frame.ppm"
@@ -139,6 +148,7 @@ class TestCli(unittest.TestCase):
             self.assertTrue(out.read_bytes().startswith(b"P6\n"))
             self.assertIn("frame written", res.stderr)
 
+    @requires_roms_and_gtk
     def test_no_autoexec_flag_wires_the_fat_patch(self):
         res = run_cli("--no-autoexec", "--steps", "2000")
         self.assertEqual(res.returncode, 0, res.stderr)

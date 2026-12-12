@@ -459,7 +459,9 @@ period screenshot in the archive.org `m-19-gtk` item.
 
 ## 9. Artifacts and provenance
 
-The repository commits binary artifacts as base64 `.b64` text:
+These artifacts are copyrighted and are not distributed with the repository
+(see `../ASSETS.md`). Local copies live at these git-ignored paths as base64
+`.b64` text; `python3 tools/fetch_roms.py` fetches and verifies the ROMs:
 
 - `roms/bios-27128.bin.b64` — 16 KB MBM27128 BIOS, "Resident Diagnostics
   Rev 3.62".
@@ -468,7 +470,6 @@ The repository commits binary artifacts as base64 `.b64` text:
 - `disks/M19DOS320.b64` — rebuilt bootable Olivetti OEM MS-DOS 3.20 +
   GW-BASIC 3.16 + `FORMAT.COM`/`SYS.COM` + `HELLO.BAS` + `PEROS.BAS` +
   `HIPHOP.BAS`.
-- `disks/m19cust-*.b64` — the M19 Customer Test disk file set.
 
 The BIOS/chargen dumps were independently verified against Andrew's uploaded
 EPROM dumps (MD5-identical). Provenance, checksums, and source URLs are in

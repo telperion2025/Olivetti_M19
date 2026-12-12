@@ -14,6 +14,8 @@ import unittest
 
 from m19.imd import parse, IMDError
 
+from m19assets import requires_gtk
+
 DISK = os.path.join(os.path.dirname(__file__), "..", "disks", "M19GTK.IMD.b64")
 
 
@@ -22,6 +24,7 @@ def load_disk_bytes():
         return base64.b64decode(f.read())
 
 
+@requires_gtk
 class TestRealDump(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
