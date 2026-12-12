@@ -1,0 +1,967 @@
+
+
+
+
+
+
+
+
+
+
+                 This text is shown one screen at a time: press
+                 any key to go on to the next page, or press
+                 BREAK when scrolling, to return to the main menu.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This document should be printed to make reading easier. To do this, type
+the following command next to the MS-DOS prompt:
+
+                Type olm.doc >prn  <ÄÙ
+                (where the symbol "<ÄÙ" represents the CR key)
+
+If the file olm.doc is on a different drive or directory, type the command
+as follows:
+
+                Type [drive]:\[directory]\olm.doc >prn  <ÄÙ
+
+
+
+
+
+
+
+
+
+
+                               - OLIMENU -
+
+
+            GENERAL INFORMATION
+
+
+OLIMENU is used to activate application programs and provides a user interface
+made up of a set of menus. Its main aim is ease of use and minumum memory
+occupation. It creates a set of interconnecting menus.
+
+The menus can be activated in two modes:
+
+            - Administrator mode, in which menus are created and changed
+
+            - End-user mode, in which these menus are used
+
+
+
+
+
+
+
+
+
+
+
+
+The following items can be activated from these menus:
+
+          - programs with the extensions .EXE, .BAT and .COM
+
+          - MS-DOS "command.com" file internal commands
+
+          - other menus (files with the extension .MNU)
+
+
+
+
+
+
+
+
+
+            STARTING
+
+
+
+                     - Installing Olimenu on Hard Disk -
+
+To install Olimenu on hard disk, a directory must be created on Drive C, by
+typing the command:
+
+  md olimenu
+
+Insert MS_DOS disk 2 in drive A.
+Type the command:
+
+  copy a:\olimenu\*.* c:\olimenu
+
+All the Olimenu files are copied under the Olimenu directory, created on
+Hard Disk.
+
+
+
+
+                          - Copying Olimenu -
+
+
+It is always advisable to make a copy of the original disk, and use it to
+work with.
+
+1) If a two-drive floppy disk system is used, insert a disk in Drive B.
+   If the disk is new, it should be formatted by typing the following
+   command:
+
+     format b:
+
+   Create a directory on the disk by typing the command:
+
+     md olimenu
+
+   Insert MS-DOS disk 2 in drive A, and type:
+
+     copy a:\olimenu\*.* b:\olimenu
+
+   All the Olimenu files on the original disk are copied onto the disk in
+   drive B, under the directory "olimenu".
+
+
+
+2) If a unit with only one floppy disk drive and a Hard Disk is being used,
+   create a directory on Hard Disk (C) and copy the OLIMENU directory from the
+   MS-DOS disk onto it (the same procedure as for installation on Hard Disk).
+
+
+   Insert a disk in drive A, and if it is new, format it by typing the
+   following command:
+
+     format a:
+
+   Make a directory on the floppy disk, by typing the command:
+
+     md a:\olimenu
+
+   Copy the files under the OLIMENU directory by typing the command:
+
+     copy c:\olimenu\*.* a:\olimenu
+
+   Olimenu is copied onto the disk in drive A, under the directory of the same
+   name.
+
+
+
+
+
+
+
+    - Making a system disk containing Olimenu -
+
+To create a system disk containing Olimenu activation files:
+
+Insert MS-DOS disk 1 in drive A.
+Insert a new disk in drive B.
+Format the new disk by typing the command:
+
+  format b: /s
+
+This procedure copies system initialisation files onto the disk
+in drive B.
+
+
+
+
+
+
+
+
+
+
+
+
+Remove MS-DOS disk 1 from drive A and insert MS-DOS disk 2.
+Create an "olimenu" directory on the new disk, by typing the command:
+
+  md b:\olimenu
+
+then copy the files for activating Olimenu by typing the command:
+
+  copy a:\olimenu\*.* b:\olimenu
+
+This avoids having to insert the MS-DOS disk whenever Olimenu is used.
+
+
+
+
+
+
+
+
+            MOVING AROUND OLIMENU
+
+
+The following keys are used:
+
+1)  Left or up arrow keys            - to move the selection cursor to
+    or                                 the item before the current one.
+    SHIFT_TAB
+
+    Right or down arrow keys         - to move the selection cursor to
+    or                                 the item after the current one.
+    TAB
+
+    CR  (key <ÄÙ)                    - to select the item on which the
+                                       selection cursor is positioned
+
+
+
+2)  To select an item only the first character must be typed; this may be
+    either a number or a letter
+
+
+
+The following keys are used for interactive menus:
+
+     Up arrow key                - to move the cursor to the last input
+     or                            field
+     SHIFT_TAB
+
+     Down arrow key              - to move the cursor to the next input
+     or                            field
+     TAB
+
+     Right or left arrow keys    - to move the cursor within the
+                                   current input field
+
+     INS                         - to go into insert or overwrite
+                                   mode
+
+     DEL                         - to delete the character on which the
+                                   cursor is positioned
+
+
+
+
+
+
+
+
+     BS                          - to delete the character to the left
+                                   of the cursor
+
+     ESC                         - to clear the current operation, or
+                                   display the exit menu if no operation
+                                   is being performed
+
+     CR (key <ÄÙ)                - to confirm data.
+                                   If data have not been entered properly,
+                                   when CR is pressed the selection cursor
+                                   moves to the field containing the error.
+                                   Correct data depend entirely on correct
+                                   MS-DOS syntax.
+                                   Logical errors are caused by incorrect
+                                   user input.
+
+
+
+
+            ACTIVATING OLIMENU
+
+
+Olimenu can be activated directly from the Operating System.
+When the MS-DOS prompt appears, enter:
+
+
+        OLM [/m] [/c] [menu name]  <ÄÙ
+
+
+The parameter [/m] activates the program in "administrator" mode.
+If this parameter is not entered, Olimenu is activated in user mode.
+
+The parameter [/c] activates Olimenu in COLOUR mode.
+If this parameter is not entered, the mode for monochromatic screens is
+used.
+
+The parameter [menu name] activates a specific menu, if this exists.
+If it does not, in "administrator" mode the system asks for
+confirmation that it should be created; in "user" mode an error message
+is displayed.
+
+
+The activation modes for Olimenu are:
+
+
+ø     OLM  /m /c          activation in administrator mode on
+                          a colour screen; the main menu is
+                          displayed by default
+
+ø    OLM /m               activation in administrator mode on a
+                          monochromatic screen; the main menu is
+                          displayed by default
+
+ø    OLM  /c              activation in user mode on a colour
+                          screen; the main menu is displayed
+                          by default
+
+ø    OLM /c MENUNAME      activation in user mode on a colour
+                          screen; the MENUNAME menu is displayed
+
+ø    OLM /m /c MENUNAME   activation in administrator mode on a
+                          colour screen; the MENUNAME menu is
+                          displayed
+
+
+
+
+
+
+ø    OLM MENUNAME         activation in user mode; with a mono-
+                          chromatic screen the MENUNAME menu
+                          is displayed
+
+ø    OLM                  activation in user mode; with a mono-
+                          chromatic screen the main menu is dis-
+                          played by default
+
+
+If one of these menus does not exist, it is created by activating Olimenu
+using the parameter [/m].
+In user mode, if the menu does not exist, an error message is displayed,
+and Olimenu finishes.
+
+
+
+
+
+The following figure shows the Olimenu main menu activated in administrator
+mode.
+ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+³       ÉÍ OLIMENU ÍÍÍÍÍÍÍÍÍÍÍÍÍ»                                        ³
+³       º     MAIN              ºÛ                                       ³
+³       ºÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄºÛ                                       ³
+³       º F2    new item at end ºÛ                                       ³
+³       º F3    insert new item ºÛ                                       ³
+³       º F4    change item     ºÛ                                       ³
+³       º F5    remove item     ºÛ                                       ³
+³       º F6    save menu       ºÛ                                       ³
+³       º ESC   exit Olimenu    ºÛ                                       ³
+³       ºÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄºÛ                                       ³
+³       º  1 Program A          ºÛ                                       ³
+³       º  2 Program B          ºÛ    ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿  ³
+³       º  Comand X             ºÛ    ³                               ³  ³
+³       º  MENU  Y              ºÛ    ³       O l i v e t t i         ³  ³
+³       º  .............        ºÛ    ³                               ³  ³
+³       º  Program No. "n"      ºÛ    ³ O l i s o f t  L i b r a r y  ³  ³
+³       ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û    ³                               ³  ³
+³          ßßßßßßßßßßßßßßßßßßßßßßß    ³                               ³  ³
+³                                     ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ  ³
+ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+The following figure shows the Olimenu main menu activated in user mode.
+
+ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+³       ÉÍ OLIMENU ÍÍÍÍÍÍÍÍÍ»                                            ³
+³       º     MAIN          º                                            ³
+³       ºÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄºÛ                                           ³
+³       º ESC  exit         ºÛ                                           ³
+³       ºÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄºÛ                                           ³
+³       º  1 Program I      ºÛ                                           ³
+³       º  2 Program II     ºÛ                                           ³
+³       º  Command A        ºÛ                                           ³
+³       º  Menu X           ºÛ                                           ³
+³       º  ...........      ºÛ                                           ³
+³       º  Program No. "n"  ºÛ        ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿  ³
+³       ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û        ³                               ³  ³
+³        ßßßßßßßßßßßßßßßßßßßßß        ³       O l i v e t t i         ³  ³
+³                                     ³                               ³  ³
+³                                     ³ O l i s o f t  L i b r a r y  ³  ³
+³                                     ³                               ³  ³
+³                                     ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ  ³
+ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+
+When Olimenu is activated, the main menu is displayed.
+
+
+Each menu is in three parts:
+
+- the top part contains the name of the current menu
+
+- the central part contains the functions for creating and processing
+  menus (if Olimenu has been activated in user mode, the only command
+  shown is ESC)
+
+- the lower part contains the names of the items that can be activated,
+  or of other menus. The following can be displayed in this part of the
+  menu:
+
+        - Programs with the extensions .EXE and .COM
+        - COMMAND.COM batch files (with the extension .BAT)
+        - Other menu levels generated by Olimenu (with the
+          extension .MNU)
+        - MS-DOS internal commands (DIR, COPY, etc.)
+
+
+
+
+
+
+
+There are two ways of selecting items in the lower part of the menu:
+
+1) by pressing CR (<ÄÙ key) after moving the selection cursor to the
+   required item (displayed in reverse).
+   To move the cursor, press the Arrow Keys, TAB or SHIFT_TAB.
+
+
+2) by entering the first character of the name of the required item.
+   This can only be done if this is the first letter or number of a single
+   menu item.
+   (If this is not so, the first item with the character that has been
+    entered is selected).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     When an item is selected, either the program associated to it is
+     activated, or another menu is displayed.
+     When a program finishes, the menu from which it has been activated
+     is displayed again.
+
+
+
+
+
+
+
+
+
+
+            ADMINISTRATOR MODE
+
+The functions available in administrator mode are:
+
+
+NEW ITEM AT END: adds a new item to the end of the list.
+                 The new item may be a program, an internal MS-DOS command, or
+                 another menu.
+                 Each menu may contain max. 10 items.
+
+                 This function is activated by pressing F2.
+                 The following menu is then displayed:
+
+ ÉÍ New item at end ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»
+ º Item name: .............                             ºÛ
+ º File name: ........................................  ºÛ
+ º Work dir. : ........................................ ºÛ
+ º Parameters: .....................................    ºÛ
+ º Prompt: .................                            ºÛ
+ º Pause (y,n) n                                        ºÛ
+ ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+  ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+
+
+
+
+
+
+
+Where:
+
+ Item name:      (max. 16 alphanumeric characters) is the name of the
+                 item added to the menu.
+                 For titles of menus, the same name should be
+                 entered for "Item name" and "File name", with the
+                 extension ".MNU" for the latter; this avoids
+                 confusion between the names of the files, and  the
+                 files used to activate them.
+
+
+
+
+
+
+
+
+
+
+     File name:  (max. 64 alphanumeric characters) is the pathname
+                 (identifier of the drive, the directory and
+                 the file name) of the item to be added.
+
+                 Other menus can also be added.
+
+                 If the complete pathname of the item is not speci-
+                 fied, Olimenu searches for the name in this field
+                 in the current directory.
+
+                 Pathnames such as the following can be entered in
+                 this field:
+
+                        c:\bin\gwbasic.exe
+                        a:\otx\otx.exe
+                        c:\menu\programs.mnu
+
+
+
+
+
+
+
+
+
+      Work dir:  (max. 64 alphanumeric characters) is the directory
+                 in which the files generated by the program given
+                 in "File name" are stored.
+                 MS-DOS pathnames such as the following can be used
+                 in this field:
+
+                              b:\work
+                              c:\system\commands
+                              a:\database
+
+                 By using different pathnames for "File Name" and
+                 "Work dir." (for programs in which this is
+                 possible), the file that activates the program
+                 can be kept separate from the files created
+                 by it.
+
+
+
+
+
+                  Example:
+                  If GWBASIC is stored under the directory
+
+                  c:\bin
+
+                  the field "File name " must be filled in as follows:
+
+                  "c:\bin\gwbasic.exe".
+
+                  Programs in BASIC written by users can be stored
+                  under the directory
+
+                  "c:\prog"
+
+                  so the field "Directory" must be compiled as follows:
+
+                  "c:\prog".
+
+                  In this example, when GWBASIC is being used, the
+                  instruction LOAD "TEST" loads the program "TEST"
+                  from the directory "c:\prog".
+
+
+                  Several directories can be created to contain
+                  different files made using the same program.
+                  For example, several menu items can activate
+                  the program Olitext Plus:
+
+                  Create three directories on Hard Disk (C:),
+
+                      LETTERS
+                      TEXTS
+                      DOCUMENTS
+                      (use the MS-DOS command "md [directory name]")
+
+                  Select the function "new item at end" (F2) three times.
+                  Each time enter the name of one of the three directories
+                  in the "Item name" field, and the following pathnames in
+                  the "Work dir." field:
+
+                       c:\letters
+                       c:\texts
+                       c:\documents
+
+
+                  For each item, enter the following in the "File name"
+                  field:
+
+                       c:\otx\otx.exe
+
+                  ("otx.exe" is the file activating Olitext Plus -
+                  in this example it is on Hard Disk "C" under
+                  the directory "otx").
+
+                  So, three separate directories are created for storing
+                  different types of files made using Olitext.
+
+
+
+               Note: the directory containing the program Olitext Plus must
+                     be stored in the file AUTOEXEC.BAT (MS-DOS disk 1),
+                     using the command:
+
+                        path c:\otx
+
+                  The above example also applies to other disk units
+                  different from Hard Disk (C); "C" should be replaced by
+                  the name of the drive that is to be used.
+
+     Parameters:  (max. 64 alphanumeric characters) are the parameters
+                  for activating "File name".
+                  If the character "?" is entered, Olimenu asks for the
+                  parameters for executing the program, or for the
+                  command that has been selected.
+                  A brief message requesting these parameters can be
+                  displayed by filling in the "Prompt" field.
+                  The parameters must be entered in the same way as
+                  for MS-DOS commands.
+                  The character "?" may only be used once in this
+                  field. The separator spaces must be maintained
+                  in the command syntax.
+
+                     Example:
+                     if the "Parameters" field contains:
+                       "dir?"
+                     Olimenu interprets
+                       "a:\text"
+                     as:
+                       "dira:\text"
+                     and displays an error message, because the
+                     command syntax is incorrect for MS-DOS.
+
+
+
+
+
+
+     Prompt:      (max. 32 alphanumeric characters) is the message requesting
+                  parameters, which is displayed when an item is selected.
+                  This field can be used to give a brief description of
+                  the parameters that the user must enter.
+
+The following figure shows a parameter request message in the "Prompt" field.
+
+                 ÉÍ Parameters: ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»
+                 º [Text entered when using "prompt"]   ºÛ
+                 º [      Parameter input field       ] ºÛ
+                 ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+                   ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Pause :       the user can specify if, when the current item has
+                  been executed, he wants to return straight to the menu
+                  from which the item was selected, or put in a pause.
+                  Enter "n" for the former and "y" for the latter.
+                  The option "n" is displayed by default.
+
+
+
+
+
+
+
+
+
+
+The following is an example of how MS-DOS internal commands are activated.
+
+ ÉÍ New item at end ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»
+ º Item name: LIST FILE........                         ºÛ
+ º File name: c:\command.com..........................  ºÛ
+ º Work dir.: ........................................  ºÛ
+ º Parameters: /c dir ?.............................    ºÛ
+ º Prompt:  Enter the directory name:                   ºÛ
+ º Pause  (y,n) y                                       ºÛ
+ ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+  ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+
+The data needed for activating the MS-DOS internal command "dir"
+(COMMAND.COM file) is given in answer to this message.
+When "LIST FILE" is selected, Olimenu requests the parameters of the "dir"
+command, and, in particular the directory on which to perform the command.
+When "LIST FILE" finishes, the user is asked to press any key to return to
+Olimenu ("y" in the "Pause" field).
+
+
+
+
+
+
+
+
+
+
+
+Note: the "command.com" internal commands must be specified as follows:
+
+        File name = command.com
+        Parameters = /c (followed by the name of the internal command
+                        required, any other parameters and/or the
+                        character "?").
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSERT NEW ITEM:  Insertion is activated by pressing the F3 key.
+                  The following message asks for selection of an item in
+                  the menu:
+
+                  ÉÍ Insert new item ÍÍ»
+                  º Select item        ºÛ
+                  ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+                    ßßßßßßßßßßßßßßßßßßßßß
+
+To select an item, position the selection cursor on it and press CR,
+or type the first character of the item.
+
+The option "insert new item" continues as for "add new item".
+
+The new item is inserted above the one that is selected.
+
+
+
+
+
+
+
+
+
+CHANGE ITEM:      changes the values assigned to one of the items in the
+                  lower part of the menu.
+                  This option is activated by pressing F4, and requests
+                  selection of the item.
+                  Position the selection cursor on the required item, and press
+                  CR, or enter the first character.
+                  When the item is selected, the same menu is displayed as for
+                  "new item at end" and "insert new item"; the current values
+                  of the selected item are entered automatically.
+
+                  Make the required changes to data and press CR.
+                  These changes are only temporary; to store them select the
+                  option "save menu" (F6).
+
+
+
+
+
+
+
+
+
+REMOVE ITEM:      removes an item from a menu.
+                  This function is activated by pressing F5; it requests
+                  selection of the item, and displays the following
+                  message:
+
+                  ÉÍ Remove item ÍÍÍÍÍÍ»
+                  º Select item        ºÛ
+                  ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+                    ßßßßßßßßßßßßßßßßßßßßß
+
+                  Removal is only stored if the "SAVE" operation is performed.
+                  The function only removes the name of the item selected from
+                  the menu: the file for the item is still stored on disk.
+
+
+
+
+
+
+
+
+
+
+SAVE MENU:        saves the current menu on disk.
+                  All menus take up approx. 2 Kbytes.
+
+                  The function "save menu" is activated by pressing F6,
+                  and the following message is displayed:
+
+
+            ÉÍ Save menu  ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»
+            º Directory: ........................ ºÛ
+            º Menu name: MENUNAME                 ºÛ
+            ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+              ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+
+
+
+
+
+
+
+
+
+      The fields in the message are as follows:
+
+          Directory:  (max. 64 alphanumeric characters) asks the
+                      user to enter the name of the directory under
+                      which the current menu must be stored.
+                      MS-DOS syntax is used to define this field:
+
+                              d:\dir\dir\..
+
+          Menu name: (max. 8 alphanumeric characters) is the name of the
+                     file in which the current menu is stored.
+                     The extension ".MNU" is automatically added to the
+                     name of the file.
+                     This field already contains the name of the menu,
+                     but it can be changed.
+
+      If the user does not change this data, the menu is saved in the file
+      containing the current menu, under the current Directory.
+
+
+
+
+
+EXIT OLIMENU:     ends Olimenu and returns the program to MS-DOS.
+                  This function is activated by pressing ESC, but only if
+                  other operations are not being performed; when this is
+                  selected, the following message requesting confirmation
+                  is displayed.
+
+        ÉÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»
+        º  Exit ?      Yes    No         ºÛ
+        ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+         ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+
+      If "Yes" is selected (with either CR or the letter "Y") Olimenu
+      finishes and control returns to MS-DOS.
+      If "No" is selected (using CR, the letter "N" or ESC), Olimenu
+      displays the current menu again.
+
+
+
+
+
+
+
+
+
+
+
+
+ERROR MESSAGES
+
+There are two types of error message:
+
+    - Operating System messages
+        (e.g.   - drive not ready
+                - error in reading or writing a file)
+
+    - selection error messages
+
+
+
+
+
+
+
+
+
+
+The following message is displayed for system errors:
+
+        ÉÍ Warning !  ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»
+        º    [Error message]                            ºÛ
+        º   Abort     Retry     Ignore                  ºÛ
+        ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+          ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+
+Where:
+        - [Error message]: describes the error
+
+        - "Abort", "Retry" and "Ignore" are three ways of removing
+          an error.
+          Position the cursor on the option and press CR, or enter
+          the first character.
+
+
+
+
+
+
+
+
+
+
+
+The following message is displayed for selection errors:
+
+        ÉÍ Warning! ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»
+        º     [Error message]                           ºÛ
+        ÈÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ¼Û
+          ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß
+
+Press any key to return to the menu and correct the error.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                           ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+                           ³   END OF DOCUMENT  ³
+                           ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+
+
+
+
+
+
+
+
+
+
+
+
+

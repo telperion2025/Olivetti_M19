@@ -159,9 +159,9 @@ curl-able with a browser UA):
 
 ## Andrew's uploaded materials (m-19/docs/) — uploaded 2026-11-27, verified
 
-_These disk sets and the BIOS dump folder were removed from the repository in
-December 2026 because they are copyrighted Olivetti and Microsoft software
-(see `ASSETS.md`); the notes below remain as the provenance record._
+_These disk sets and the BIOS dumps are copyrighted Olivetti and Microsoft
+software, kept for preservation (see `ASSETS.md`). The archive.org metadata
+files from the BIOS item were removed in December 2026._
 
 Andrew uploaded his own M19 materials directly to `m-19/docs/` (six folders,
 raw binaries via the web UI — MD5-verified intact; the base64-push doctrine
@@ -282,9 +282,10 @@ All addresses are 16 KB BIOS ROM offsets (linear & 0x3FFF; the 27128 is mirrored
 
 ## New source documents uploaded 2026-11-29 (commit feabc17, m-19/docs/)
 
-_These PDFs were removed from the repository in December 2026 because they are
-third-party copyrighted documents; the entries below remain as citations. The
-GLaBIOS ROMs moved to `third_party/glabios/`._
+_Except for `Olivetti-M19-Brochure.pdf` and `33044.pdf`, these PDFs were removed
+from the repository in December 2026 because they are third-party copyrighted
+documents; the entries below remain as citations. The GLaBIOS ROMs moved to
+`third_party/glabios/`._
 
 - `33044.pdf` — TH99 card 33044 (M19 motherboard) [C].
 - `faraday-xt-controller-fe2010-*.pdf`, `fe2010-*.pdf`, `pt8010af-vs-fe2010a-*.pdf`

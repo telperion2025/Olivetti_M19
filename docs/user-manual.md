@@ -459,14 +459,15 @@ period screenshot in the archive.org `m-19-gtk` item.
 
 ## 9. Artifacts and provenance
 
-These artifacts are copyrighted and are not distributed with the repository
-(see `../ASSETS.md`). Local copies live at these git-ignored paths as base64
-`.b64` text; `python3 tools/fetch_roms.py` fetches and verifies the ROMs:
+These artifacts are third-party copyrighted material kept as base64 `.b64`
+text for preservation (see `../ASSETS.md`, including removal on request);
+`python3 tools/fetch_roms.py` can re-fetch and verify the ROMs:
 
 - `roms/bios-27128.bin.b64` — 16 KB MBM27128 BIOS, "Resident Diagnostics
   Rev 3.62".
 - `roms/pcf3-2764.bin.b64` — 8 KB MBM2764 character generator.
 - `disks/M19GTK.IMD.b64` — "Getting to Know the M19" 360 KB ImageDisk dump.
+- `disks/m19cust-*.b64` — the M19 Customer Test disk file set.
 - `disks/M19DOS320.b64` — rebuilt bootable Olivetti OEM MS-DOS 3.20 +
   GW-BASIC 3.16 + `FORMAT.COM`/`SYS.COM` + `HELLO.BAS` + `PEROS.BAS` +
   `HIPHOP.BAS`.

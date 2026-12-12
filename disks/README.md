@@ -1,8 +1,9 @@
 # M19 disk images
 
-The disk images are Olivetti and Microsoft software and are **not
-distributed with this repository** (see `../ASSETS.md`). Local copies go
-here as base64 `.b64` files, which are git-ignored. Install the GTK disk from
+The disk images are Olivetti and Microsoft software, kept here for
+preservation. They are not covered by the project's MIT licence and will be
+removed on request from a rights holder (see `../ASSETS.md`). They are stored
+as base64 `.b64` files. To re-create them, install the GTK disk from
 a downloaded `.IMD` with `python3 tools/fetch_roms.py --gtk PATH_OR_URL`, and
 build the DOS 3.20 image with `python3 tools/mkdos320.py`. Decode with e.g. `base64 -d M19GTK.IMD.b64 > M19GTK.IMD`
 (macOS: `base64 -D -i M19GTK.IMD.b64 -o M19GTK.IMD`), or use
@@ -33,7 +34,7 @@ build the DOS 3.20 image with `python3 tools/mkdos320.py`. Decode with e.g. `bas
   controller + INT 13h exist, the emulator should boot this disk and
   run the Getting-to-Know tutorial, exactly as the 1986 customer would.
 
-## "M19 Customer Test" diskette (file set, no longer kept here)
+## m19cust-*.b64 — "M19 Customer Test" diskette (file set)
 
 - Provenance: olivrea.de software page, download id 10735 ("olivetti M19,
   Customer Test"), downloaded 2026-11-27.
