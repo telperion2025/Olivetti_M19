@@ -43,7 +43,6 @@ test). `tools/disk.py` can list, extract, add, or remove files on this or any
 other M19 FAT12 image.
 
 The regression test in `tests/test_boot.py::TestDos320GWBASIC` boots the same
-image, runs GW-BASIC, and asserts `HELLO FROM M19`. Neither the image nor
-its DOS 3.20 source files are distributed with this repository: keep your own
-copies in `docs/Dos disk 1/` (git-ignored) and build the image locally. The
-DOS 3.20 tests skip when they are missing.
+image, runs GW-BASIC, and asserts `HELLO FROM M19`. The image and its DOS 3.20
+source files are Olivetti/Microsoft software kept for preservation (see
+`../../ASSETS.md`); the DOS 3.20 tests skip if they are ever removed.

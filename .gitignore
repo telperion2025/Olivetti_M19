@@ -1,16 +1,8 @@
-# Copyrighted firmware and software are not distributed with this project.
-# Keep your local copies at these paths; git will ignore them.
-# See ASSETS.md for where to get them and how to fetch the ROMs.
+# Raw decoded copies of the base64 artifacts stay local.
 roms/*.bin
-roms/*.b64
-disks/*.b64
 disks/*.IMD
 disks/*.img
-docs/Dos disk 1/
-docs/dos disk 2/
-docs/Drivers/
-docs/Customer Test/
-docs/getting to know the m19/
-docs/Olivetti M19 BIOS EPROM damp/
+# Third-party manuals and datasheets are cited in resources.md, not committed.
+# (The M19 brochure and the TH99 M19 card are the tracked exceptions.)
 docs/*.pdf
 __pycache__/
