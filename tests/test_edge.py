@@ -40,12 +40,29 @@ class TestShiftEdges(unittest.TestCase):
 
     def test_count_masked_to_5_bits_v20(self):
         # V20/80186 mask the count to 5 bits: CL=0x20 -> 0 (no-op),
-        # CL=0x21 -> 1 [C]. (Plain 8086 would use the full CL.)
-        m = run([0xD3, 0xC0, 0xF4], AX=0x0001, CX=0x20)        # SHL AX,CL
+        # CL=0x21 -> 1 [C]. Opt-in via shift_count_mask; 8088 is default.
+        m = make([0xD3, 0xC0, 0xF4], AX=0x0001, CX=0x20)       # SHL AX,CL
+        m.cpu.shift_count_mask = 0x1F
+        m.run(2000)
         self.assertEqual(m.cpu.r["AX"], 0x0001)
-        m = run([0xD3, 0xC0, 0xF4], AX=0x0001, CX=0x21)
+        m = make([0xD3, 0xC0, 0xF4], AX=0x0001, CX=0x21)
+        m.cpu.shift_count_mask = 0x1F
+        m.run(2000)
         self.assertEqual(m.cpu.r["AX"], 0x0002)
         self.assertEqual(m.cpu.getf(CF), 0)
+
+    def test_count_full_cl_on_8088(self):
+        # Intel 8088 uses the whole CL count [C iAPX 86/88]: SHL AX by
+        # 0x20 or 0x21 clears AX; the classic 8088-vs-V20/186 probe.
+        m = run([0xD3, 0xE0, 0xF4], AX=0x0001, CX=0x20)        # SHL AX,CL
+        self.assertEqual(m.cpu.r["AX"], 0x0000)
+        m = run([0xD3, 0xE0, 0xF4], AX=0x0001, CX=0x21)
+        self.assertEqual(m.cpu.r["AX"], 0x0000)
+        self.assertEqual(m.cpu.getf(CF), 0)
+        self.assertEqual(m.cpu.getf(ZF), 1)
+        m = run([0xD2, 0xF8, 0xF4], AX=0x0080, CX=0xFF)  # SAR AL,CL
+        self.assertEqual(m.cpu.get8("AL"), 0xFF)
+        self.assertEqual(m.cpu.getf(CF), 1)
 
     def test_rol_by_9_is_rol_by_1(self):
         m = run([0xD2, 0xC0, 0xF4], AX=0x81, CX=9)             # ROL AL,CL
@@ -479,10 +496,33 @@ class TestFlagAndMisc(unittest.TestCase):
         self.assertEqual(m.cpu.getf(ZF), 1)
         self.assertEqual(m.cpu.getf(SF), 1)
 
-    def test_push_sp_pushes_original(self):
+    def test_push_sp_pushes_decremented(self):
+        # 8086/8088 push the NEW (decremented) SP; the 286+ push the old
+        # value [C Intel 80286 PRM, "differences from the 8086"].
         m = run([0x54, 0xF4], SP=0x0100, SS=0x0200)          # PUSH SP (0x54)
         self.assertEqual(m.cpu.r["SP"], 0x00FE)
-        self.assertEqual(m.mem.pread16(0x20FE), 0x0100)     # 8086: pre-decrement value
+        self.assertEqual(m.mem.pread16(0x20FE), 0x00FE)
+
+    def test_pushf_upper_bits_read_as_ones(self):
+        # 8086/8088 FLAGS bits 12-15 always read 1 [C]: the standard
+        # 8086-vs-286 probe must see F000h after trying to clear them.
+        code = [0x9C, 0x58,             # PUSHF; POP AX
+                0x25, 0xFF, 0x0F,       # AND AX,0FFFh
+                0x50, 0x9D,             # PUSH AX; POPF
+                0x9C, 0x58,             # PUSHF; POP AX
+                0xF4]
+        m = run(code, SP=0x0100, SS=0x0200)
+        self.assertEqual(m.cpu.r["AX"] & 0xF000, 0xF000)
+        self.assertEqual(m.cpu.r["AX"] & 0x002A, 0x0002)    # bit1=1, bits3/5=0
+
+    def test_int_pushes_flags_image(self):
+        # INT pushes the same FLAGS image as PUSHF (upper nibble set) [C]
+        m = make([0xCD, 0x20], SP=0x0100, SS=0x0200)       # INT 20h
+        m.mem.set_ivt(0x20, 0x0000, 0x0300)
+        m.mem.pwrite8(0x3000, 0xF4)
+        m.run(10)
+        self.assertEqual(m.mem.pread16(0x20FE) & 0xF002, 0xF002)
+        self.assertEqual(m.cpu.f & 0xF000, 0)               # internal stays clean
 
     def test_cbw_cwd(self):
         m = run([0xB0, 0x80, 0x98, 0xF4])                   # AL=0x80; CBW
