@@ -1,0 +1,16 @@
+# Copyrighted firmware and software are not distributed with this project.
+# Keep your local copies at these paths; git will ignore them.
+# See ASSETS.md for where to get them and how to fetch the ROMs.
+roms/*.bin
+roms/*.b64
+disks/*.b64
+disks/*.IMD
+disks/*.img
+docs/Dos disk 1/
+docs/dos disk 2/
+docs/Drivers/
+docs/Customer Test/
+docs/getting to know the m19/
+docs/Olivetti M19 BIOS EPROM damp/
+docs/*.pdf
+__pycache__/

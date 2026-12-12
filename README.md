@@ -36,7 +36,15 @@ PIC/PIT/DMA/keyboard/FDC organs, machine port bus, and a headless
 
 ## Run it
 
-From this folder:
+The Olivetti ROMs and disk images are copyrighted and are not included in
+this repository; see [`ASSETS.md`](ASSETS.md). Fetch the ROMs first and
+install the Getting to Know disk from your own copy:
+
+```bash
+python3 tools/fetch_roms.py --gtk path/to/M19GTK.IMD
+```
+
+Then, from this folder:
 
 ```bash
 python3 -m m19                    # full boot: POST + DOS prompt, ~10 s
@@ -82,14 +90,16 @@ PyPy is the cheapest next lever; a dispatch-table core is the structural step.
 
 ## Artifacts
 
-- `roms/` — the 16 KB 27128 BIOS ("Resident Diagnostics 3.62") and the 8 KB
-  2764 character generator, committed as base64 [C].
-- `disks/` — the "Getting to know the M19" 360 KB diskette as `.IMD.b64`
-  (decoded by `m19/imd.py`), the Customer Test disk file set, and
-  `M19DOS320.b64` — a rebuilt bootable Olivetti OEM MS-DOS 3.20 + GW-BASIC
-  3.16 image (`tools/mkdos320.py`, provenance in `docs/dos320/README.md`);
-  it carries `GW-BASIC.EXE`, `FORMAT.COM`/`SYS.COM`, `HELLO.BAS` and the
-  period `PEROS.BAS`/`HIPHOP.BAS`.
+- `roms/` — where the 16 KB 27128 BIOS ("Resident Diagnostics 3.62") and the
+  8 KB 2764 character generator go, base64-encoded. Not committed:
+  `tools/fetch_roms.py` downloads and verifies them (see `ASSETS.md`).
+- `disks/` — where the "Getting to know the M19" 360 KB diskette
+  (`M19GTK.IMD.b64`, decoded by `m19/imd.py`) and the rebuilt Olivetti OEM
+  MS-DOS 3.20 + GW-BASIC 3.16 image (`M19DOS320.b64`, built by
+  `tools/mkdos320.py` from local DOS 3.20 files; see `docs/dos320/README.md`)
+  go. Not committed.
+- `third_party/glabios/` — GLaBIOS 0.4.2 reference ROMs (GPLv3, not Olivetti
+  firmware).
 - `docs/` — the [documentation index](docs/README.md), the
   [user manual](docs/user-manual.md), [reference manual](docs/reference-manual.md),
   [project history](docs/project-history.md), the design spec, source
@@ -115,3 +125,12 @@ ETV 260/500 word processors were M19 derivatives running SWS. [C]
 
 Facts, source leads, and open decisions for this machine live in the root
 [`machines-catalog.md`](../machines-catalog.md).
+
+## License
+
+The emulator code, tools, tests and the project's own documentation are
+released under the [MIT License](LICENSE). Olivetti and Microsoft firmware and
+software, and the third-party manuals and datasheets cited in
+[`resources.md`](resources.md), are not included and are not covered by this
+licence; see [`ASSETS.md`](ASSETS.md). The GLaBIOS ROMs in
+`third_party/glabios/` are GPLv3.

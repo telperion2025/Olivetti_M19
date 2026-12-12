@@ -1,8 +1,10 @@
 # M19 disk images
 
-Binary artifacts are committed as **base64 `.b64` text files** (never raw
-binary through push_files — it corrupts them; see ROADMAP standing
-conventions). Decode with e.g. `base64 -d M19GTK.IMD.b64 > M19GTK.IMD`
+The disk images are Olivetti and Microsoft software and are **not
+distributed with this repository** (see `../ASSETS.md`). Local copies go
+here as base64 `.b64` files, which are git-ignored. Install the GTK disk from
+a downloaded `.IMD` with `python3 tools/fetch_roms.py --gtk PATH_OR_URL`, and
+build the DOS 3.20 image with `python3 tools/mkdos320.py`. Decode with e.g. `base64 -d M19GTK.IMD.b64 > M19GTK.IMD`
 (macOS: `base64 -D -i M19GTK.IMD.b64 -o M19GTK.IMD`), or use
 `m19.imd.parse()` directly on the decoded bytes — the test suite
 (`tests/test_imd.py`) decodes on the fly.
@@ -31,7 +33,7 @@ conventions). Decode with e.g. `base64 -d M19GTK.IMD.b64 > M19GTK.IMD`
   controller + INT 13h exist, the emulator should boot this disk and
   run the Getting-to-Know tutorial, exactly as the 1986 customer would.
 
-## m19cust-*.b64 — "M19 Customer Test" diskette (file set)
+## "M19 Customer Test" diskette (file set, no longer kept here)
 
 - Provenance: olivrea.de software page, download id 10735 ("olivetti M19,
   Customer Test"), downloaded 2026-11-27.
@@ -41,7 +43,7 @@ conventions). Decode with e.g. `base64 -d M19GTK.IMD.b64 > M19GTK.IMD`
   same MS-DOS 2.x build (IO.SYS 7301 B, MSDOS.SYS 17176 B) and runs the
   engineering test. Second boot target + a DOS conformance oracle.
 
-## Leads (not committed)
+## Leads
 
 - olivrea.de also holds "Getting to know M21" disks 1 and 2 (download
   ids 10728/10730, IMD) — for the M21 folder when that machine starts.

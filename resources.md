@@ -159,6 +159,10 @@ curl-able with a browser UA):
 
 ## Andrew's uploaded materials (m-19/docs/) — uploaded 2026-11-27, verified
 
+_These disk sets and the BIOS dump folder were removed from the repository in
+December 2026 because they are copyrighted Olivetti and Microsoft software
+(see `ASSETS.md`); the notes below remain as the provenance record._
+
 Andrew uploaded his own M19 materials directly to `m-19/docs/` (six folders,
 raw binaries via the web UI — MD5-verified intact; the base64-push doctrine
 applies only to API pushes):
@@ -277,6 +281,10 @@ All addresses are 16 KB BIOS ROM offsets (linear & 0x3FFF; the 27128 is mirrored
 - 8088 cycle model is coarse (2 + instruction length + 12 per port-IO instruction) [S]: tuned so the BIOS rate window passes; BIOS rate tests are the timing oracle.
 
 ## New source documents uploaded 2026-11-29 (commit feabc17, m-19/docs/)
+
+_These PDFs were removed from the repository in December 2026 because they are
+third-party copyrighted documents; the entries below remain as citations. The
+GLaBIOS ROMs moved to `third_party/glabios/`._
 
 - `33044.pdf` — TH99 card 33044 (M19 motherboard) [C].
 - `faraday-xt-controller-fe2010-*.pdf`, `fe2010-*.pdf`, `pt8010af-vs-fe2010a-*.pdf`

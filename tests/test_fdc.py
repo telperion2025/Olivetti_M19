@@ -20,6 +20,8 @@ from m19.dma import DMA8237
 from m19.machine import M19
 from m19.imd import parse as imd_parse
 
+from m19assets import requires_gtk
+
 DISK = os.path.join(os.path.dirname(__file__), "..", "disks",
                     "M19GTK.IMD.b64")
 
@@ -141,6 +143,7 @@ class TestRegisters(unittest.TestCase):
         wr(self.fdc, 0x04, 0x00)
         self.assertEqual(rd(self.fdc, 1), [0x20])   # ready, two-sided [S]
 
+    @requires_gtk
     def test_read_id(self):
         self.fdc.port_write(0x3F2, 0x0C)
         wr(self.fdc, 0x08)
@@ -246,6 +249,7 @@ class TestDMA(unittest.TestCase):
         self.assertEqual(d.addr[2], 0x0008)           # 0xFFF8 + 16 mod 0x10000
 
 
+@requires_gtk
 class TestWriteData(unittest.TestCase):
     """WRITE DATA / FORMAT through DMA channel 2 (memory -> I/O)."""
 
@@ -303,6 +307,7 @@ class TestWriteData(unittest.TestCase):
                              b"\xF6" * 512)
 
 
+@requires_gtk
 class TestReadData(unittest.TestCase):
     """Step B: READ DATA through the machine bus, real disk [C]."""
 

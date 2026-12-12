@@ -108,6 +108,12 @@ def save_disks(m, args):
 
 def build_machine(args):
     m = M19()
+    for path in (args.bios, args.chargen):
+        if not Path(path).exists():
+            raise FileNotFoundError(
+                f"ROM image not found: {path} (the Olivetti ROMs are not "
+                "distributed with this repo; run python3 tools/fetch_roms.py "
+                "or see ASSETS.md)")
     bios, _ = read_artifact(args.bios)
     chargen, _ = read_artifact(args.chargen)
     m.install_roms(bios, chargen)
