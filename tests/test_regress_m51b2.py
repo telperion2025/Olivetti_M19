@@ -546,9 +546,10 @@ class TestPostRenderE1d(unittest.TestCase):
             return False
 
         def row(r):
-            return "".join(chr(m.mem.pread8(0xB8000 + r * 80 + col * 2))
-                           if 32 <= m.mem.pread8(0xB8000 + r * 80 + col * 2) < 127
-                           else " " for col in range(40)).rstrip()
+            # 80-col text: row stride is 160 bytes (BDA 0x44A = 80)
+            return "".join(chr(m.mem.pread8(0xB8000 + r * 160 + col * 2))
+                           if 32 <= m.mem.pread8(0xB8000 + r * 160 + col * 2) < 127
+                           else " " for col in range(80)).rstrip()
 
         it = 0; idle = 0
         while it < 2_000_000:
@@ -589,11 +590,13 @@ class TestPostRenderE1d(unittest.TestCase):
             "Boot-Strap...",
         ] + [""] * 10
         self.assertEqual([row(r) for r in range(25)], expected)
-        attrs = set(m.mem.pread8(0xB8000 + r * 80 + col * 2 + 1)
-                    for r in range(25) for col in range(40))
+        attrs = set(m.mem.pread8(0xB8000 + r * 160 + col * 2 + 1)
+                    for r in range(25) for col in range(80))
         self.assertEqual(attrs, {0x07})
-        self.assertEqual(m.mem.pread8(0x449), 0x01)
-        self.assertEqual(m.mem.pread8(0x44A), 40)
+        # DIP switch bit1 (port 0x62 = 0x02) selects 80-col: the BIOS keeps
+        # mode 3 (3D8=0x29) instead of dropping to mode 1 / 40 cols.
+        self.assertEqual(m.mem.pread8(0x449), 0x03)
+        self.assertEqual(m.mem.pread8(0x44A), 80)
 
 
 if __name__ == "__main__":

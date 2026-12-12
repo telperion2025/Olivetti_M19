@@ -348,6 +348,14 @@ class Keyboard:
             return self.fifo.pop(0) if self.fifo else 0xFF
         if port == 0x61:
             return self.p61
+        if port == 0x62:
+            # FE2010 switch register: 8255 port-C emulation + emulated DIP
+            # switch [C fe2010 notes]. Bit 1 is the 80/40-column select the
+            # BIOS tests at F000:E0AB right after setting mode 3 (3D8=0x29):
+            # bit1 clear -> it rewrites 3D8=0x28 (mode 1, 40 cols); bit1 set
+            # -> it keeps mode 3 (80 cols). The M19 boots 80x25, so the DIP
+            # reads 0x02. Bits 6/7 (I/O check / parity error) read clear.
+            return 0x02
         return 0
 
     def port_write(self, port, v):
