@@ -1,6 +1,6 @@
 # glabios-0-4-2-8f.ROM / -vf.ROM: identification and diff (2026-11-29)
 
-Sources: `m-19/docs/glabios-0-4-2-8f.ROM` and `m-19/docs/glabios-0-4-2-vf.ROM`
+Sources: `third_party/glabios/glabios-0-4-2-8f.ROM` and `third_party/glabios/glabios-0-4-2-vf.ROM`
 (uploaded in commit feabc17, 2026-11-29). Both are 8192-byte (27C64-class)
 ROM images.
 
@@ -19,7 +19,7 @@ Olivetti original [C].
 Consequence: these do **not** settle the BIOS "Resident Diagnostics Rev 3.62"
 vs Wikipedia's "3.71" question [still TBD] — our archive.org `olivetti-m19-bios`
 dump (`m-19/roms/bios-27128.bin.b64`, 16 KB, "Resident Diagnostics Rev 3.62")
-remains the only genuine Olivetti M19 ROM in the repo [C].
+remains the only genuine Olivetti M19 ROM the project uses [C].
 
 ## Diff results [C, byte-level]
 

@@ -977,8 +977,8 @@ Current result: **252 tests, 5 skipped** on the reference host.
 The five skips are the `TestRoms` tests: they require decoded raw
 `roms/bios-27128.bin` and `roms/pcf3-2764.bin` files, which are not committed
 (the committed forms are `.b64`). The main boot/DOS/GW-BASIC/FDC/video tests
-run from the committed artifacts. `test_imd.py` and `test_fdc.py` read the GTK
-`.b64` directly and would error rather than skip if it were absent.
+run from the local artifacts. Every test that needs the ROMs or the GTK disk
+skips when they are absent (`tests/m19assets.py`); CI fetches the ROMs first.
 
 ---
 
@@ -986,12 +986,13 @@ run from the committed artifacts. `test_imd.py` and `test_fdc.py` read the GTK
 
 ### 17.1 Artifacts
 
+None of these are committed; see `../ASSETS.md`.
+
 | Artifact | Source | Notes |
 |---|---|---|
 | `roms/bios-27128.bin.b64` | archive.org `olivetti-m19-bios`; MD5-matched to Andrew's dump | 16 KB MBM27128, Resident Diagnostics 3.62, reset vector verified |
 | `roms/pcf3-2764.bin.b64` | same archive.org item; MD5-matched | 8 KB MBM2764 chargen, smiling-face glyph at 0x10 |
 | `disks/M19GTK.IMD.b64` | olivrea.de id 10739 = archive.org `m-19-gtk` | 360 KB ImageDisk 1.18, 80 tracks, DOS 2.x + GTK tutorial |
-| `disks/m19cust-*.b64` | olivrea.de id 10735 | Customer Test file set |
 | `disks/M19DOS320.b64` | built by `tools/mkdos320.py` | Olivetti OEM DOS 3.20 + GW-BASIC 3.16 + tools/programs |
 
 ### 17.2 Documents
