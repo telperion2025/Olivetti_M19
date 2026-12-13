@@ -14,3 +14,4 @@ docs/getting to know the m19/
 docs/Olivetti M19 BIOS EPROM damp/
 docs/*.pdf
 __pycache__/
+*.pyc
