@@ -25,6 +25,25 @@ def mono_machine():
     return m
 
 
+class BlockChargen:
+    """0xDD = left half block, 0xDB = full block, everything else blank."""
+
+    def glyph(self, code):
+        if code == 0xDD:
+            return [0xF0] * 8
+        if code == 0xDB:
+            return [0xFF] * 8
+        return [0x00] * 8
+
+
+def text80_machine():
+    m = M19()
+    m.chargen = BlockChargen()
+    m.mem.pwrite8(0x449, 0x03)     # mode 3
+    m.mem.pwrite8(0x44A, 80)
+    return m
+
+
 class TestFrame(unittest.TestCase):
     def test_640x400_mono_pixels_and_ppm(self):
         m = mono_machine()
@@ -67,10 +86,58 @@ class TestFrame(unittest.TestCase):
         m.mem.pwrite8(0x449, 0x01)     # mode 1
         m.mem.pwrite8(0x44A, 40)
         m.mem.pwrite8(0xB8000, ord("A"))
+        m.mem.pwrite8(0xB8001, 0x07)   # light grey on black
         w, h, rows = render_frame(m)
         self.assertEqual((w, h), (320, 200))
-        self.assertEqual(rows[0][0], (255, 255, 255))
-        self.assertEqual(rows[7][7], (255, 255, 255))
+        self.assertEqual(rows[0][0], (170, 170, 170))
+        self.assertEqual(rows[7][7], (170, 170, 170))
+
+    def test_text_attributes_give_cga_colours(self):
+        m = text80_machine()
+        m.mem.pwrite8(0xB8000, 0xDD)   # left half block
+        m.mem.pwrite8(0xB8001, 0x1E)   # yellow on blue
+        _, _, rows = render_frame(m)
+        self.assertEqual(rows[0][0], (255, 255, 85))
+        self.assertEqual(rows[0][3], (255, 255, 85))
+        self.assertEqual(rows[0][7], (0, 0, 170))     # right half: blue
+        self.assertEqual(rows[0][8], (0, 0, 0))   # next cell, attribute 0
+
+    def test_blink_bit_is_background_intensity_when_blink_off(self):
+        m = text80_machine()
+        m.mem.pwrite8(0xB8000, 0x20)   # space: all background
+        m.mem.pwrite8(0xB8001, 0xC0)   # bit 7 + red
+        m.video.mode = 0x29            # blink enabled: bg = red
+        self.assertEqual(render_frame(m)[2][0][0], (170, 0, 0))
+        m.video.mode = 0x09            # blink disabled: bg = light red
+        self.assertEqual(render_frame(m)[2][0][0], (255, 85, 85))
+
+    def test_160x100_tweaked_text_mode(self):
+        # Paku Paku's mode: 80x100 rows of 2 scanlines (R6 = 100, R9 = 1),
+        # each cell a 0xDD half block giving two 4-pixel-wide pixels.
+        m = text80_machine()
+        m.video.crtc[6] = 100
+        m.video.crtc[9] = 1
+        m.video.mode = 0x09
+        cell = 2 * (99 * 80 + 79)      # last cell of row 99
+        m.mem.pwrite8(0xB8000 + cell, 0xDD)
+        m.mem.pwrite8(0xB8000 + cell + 1, 0x9C)   # light red | light blue
+        w, h, rows = render_frame(m)
+        self.assertEqual((w, h), (640, 200))
+        self.assertEqual(rows[198][632], (255, 85, 85))
+        self.assertEqual(rows[199][639], (85, 85, 255))
+
+    def test_m19_16_line_rows_keep_8_line_glyphs(self):
+        m = text80_machine()
+        m.video.crtc[6] = 25
+        m.video.crtc[9] = 15           # the M19 BIOS text setting
+        self.assertEqual(render_frame(m)[:2], (640, 200))
+
+    def test_start_address_scrolls_the_text_page(self):
+        m = text80_machine()
+        m.video.crtc[12], m.video.crtc[13] = 0x00, 80   # start at row 1
+        m.mem.pwrite8(0xB8000 + 160, 0xDB)              # full block, row 1
+        m.mem.pwrite8(0xB8000 + 161, 0x0F)
+        self.assertEqual(render_frame(m)[2][0][0], (255, 255, 255))
 
     def test_write_frame_suffixes(self):
         m = mono_machine()

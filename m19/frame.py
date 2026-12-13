@@ -11,9 +11,11 @@ Supported surfaces:
 - `c2`   640x200                     — 1 bit/pixel
 - `c4`   320x200                     — CGA palette 1 (black/cyan/magenta/white)
 - `c16`  320x200                     — 16-colour CGA/EGA palette
-- `text` 40/80x25                    — 8x8 glyphs from the PCF3 chargen
+- `text` 40/80 columns               — 8x8 glyphs from the PCF3 chargen in
+  the 16 CGA colours, with the 6845 row count and row height honoured
+  (so the 80x100 "160x100" tweaked mode renders too)
 
-Text attributes are ignored (white on black). The video model exposes
+The video model exposes
 `pixel_640x400`/`pixel_320x200` as the readout oracles; this module only
 turns those bits into files.
 """
@@ -34,22 +36,61 @@ PALETTE16 = [
 ]
 
 
+def text_cell_geometry(machine):
+    """Return (rows, lines_per_row) for the text plane from the 6845.
+
+    R6 (vertical displayed) gives the character rows and R9 (max scan line)
+    the scanlines per row [C 6845]. The M19 programs R9 = 15 for its 400-line
+    text, but the PCF3 glyphs are 8 lines, so rows taller than 8 lines are
+    drawn with the 8-line glyph (the frame stays 200 lines, as before).
+    Rows shorter than 8 lines show only the top R9+1 glyph lines: this is
+    the CGA "160x100" trick (R9 = 1, R6 = 100, half-block 0xDD/0xDE cells),
+    used by Paku Paku and other 16-colour CGA text-mode games. Before the
+    BIOS programs the CRTC (R6 = 0) the standard 25 rows x 8 lines apply.
+    """
+    crtc = machine.video.crtc
+    rows, lines = crtc[6] & 0x7F, (crtc[9] & 0x1F) + 1
+    if rows == 0 or rows * min(lines, 8) > 200:
+        return 25, 8
+    return rows, min(lines, 8)
+
+
 def _render_text(machine):
-    cols, rows = geometry(machine)
-    w, h = cols * 8, rows * 8
-    out = [[(0, 0, 0)] * w for _ in range(h)]
+    """Text through the chargen, in the 16 CGA colours.
+
+    Attribute bits 0-3 are the foreground. Bits 4-7 are the background when
+    3D8h bit 5 (blink enable) is clear; with blink enabled, bit 7 is blink
+    and the background is bits 4-6. Blinking cells are drawn steady. The
+    display start address (R12/R13) is honoured, wrapping in the 16 KB
+    text page.
+    """
+    cols, _ = geometry(machine)
+    rows, lines = text_cell_geometry(machine)
+    w, h = cols * 8, rows * lines
+    out = []
     mem = machine.mem
     chargen = machine.chargen
+    video = machine.video
+    bg_mask = 0x07 if video.mode & 0x20 else 0x0F
+    start = ((video.crtc[12] & 0x3F) << 8 | video.crtc[13]) * 2
+    blank = bytes(8)
+    glyphs = {}
     for row in range(rows):
+        band = [[] for _ in range(lines)]
         for col in range(cols):
-            code = mem.pread8(CGA_TEXT_BASE + 2 * (row * cols + col))
-            glyph = chargen.glyph(code) if chargen else bytes(8)
-            for gy, bits in enumerate(glyph):
-                py = row * 8 + gy
-                line = out[py]
-                for gx in range(8):
-                    if bits & (0x80 >> gx):
-                        line[col * 8 + gx] = (255, 255, 255)
+            off = (start + 2 * (row * cols + col)) & 0x3FFF
+            code = mem.pread8(CGA_TEXT_BASE + off)
+            attr = mem.pread8(CGA_TEXT_BASE + off + 1)
+            fg = PALETTE16[attr & 0x0F]
+            bg = PALETTE16[(attr >> 4) & bg_mask]
+            glyph = glyphs.get(code)
+            if glyph is None:
+                glyph = glyphs[code] = chargen.glyph(code) if chargen else blank
+            for gy in range(lines):
+                bits = glyph[gy]
+                band[gy].extend(fg if bits & (0x80 >> gx) else bg
+                                for gx in range(8))
+        out.extend(band)
     return w, h, out
 
 

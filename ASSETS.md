@@ -31,6 +31,7 @@ emulator expects it. Raw `.bin` files work too with `--bios`/`--chargen`.
 |---|---|---|
 | `disks/M19GTK.IMD.b64` | "Getting to Know the M19" training diskette (default boot disk) | olivrea.de software page (download id 10739) or archive.org item `m19-gtk` |
 | `disks/M19DOS320.b64` | Rebuilt Olivetti OEM MS-DOS 3.20 + GW-BASIC 3.16 image | Built locally with `tools/mkdos320.py` from your own DOS 3.20 disk files in `docs/Dos disk 1/` |
+| `disks/M19PAKU.img` | Paku Paku demo disk (optional) | Built locally with `tools/mkpaku.py` from the public-domain Paku Paku 1.6 files and your DOS image |
 
 Install the GTK disk from a downloaded `.IMD` file or a URL with:
 

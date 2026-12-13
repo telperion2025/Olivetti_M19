@@ -64,8 +64,9 @@ python3 -m m19 --no-disk          # ROM POST only, drive A empty
 The screen is printed as CP437 text on stdout; a one-line summary (steps,
 wall time, instruction rate, stop reason) goes to stderr. `--frame out.png`
 (or `.ppm`) writes the final frame with no third-party dependencies: text
-modes render through the chargen, and the 640x400 mono / CGA graphics modes
-render as pixels, so the GTK `P0LOGO` screen is viewable. Exit codes: 0 ok,
+modes render through the chargen in the 16 CGA colours (honouring the 6845
+row count and row height, so the CGA "160x100" tweaked mode works), and the
+640x400 mono / CGA graphics modes render as pixels, so the GTK `P0LOGO` screen is viewable. Exit codes: 0 ok,
 2 bad input/configuration, 3 emulator fault. `--bios`, `--chargen` and
 `--disk` accept raw binaries or the repo's `.b64` form; IMD images are
 decoded automatically. With no arguments the runner uses the in-repo
@@ -75,6 +76,22 @@ Performance: the interpreter runs at ~0.8 M instructions/s on CPython 3.15;
 the full 8M-step boot now takes ~10 s (down from ~23 s after the tick/PIT/DMA
 fast paths). `python3 tools/bench.py` reports a tight-loop and boot rate.
 PyPy is the cheapest next lever; a dispatch-table core is the structural step.
+
+## Showcase game: Paku Paku
+
+[Paku Paku](https://deathshadow.com/pakuPaku) (Jason M. Knight, 2011) is a
+public-domain Pac-Man-style game written for a 4.77 MHz 8088 in the CGA
+160x100 16-colour tweaked text mode. Download Paku Paku 1.6, then build a
+demo disk from your DOS image and boot it:
+
+```bash
+python3 tools/mkpaku.py --paku path/to/paku_1_6.zip   # -> disks/M19PAKU.img
+python3 -m m19 --disk disks/M19PAKU.img --window       # Enter to play
+```
+
+The game's Turbo Pascal runtime checks the CPU with `PUSHF`, so it needs the
+8088 flag-image behaviour (upper flag bits set); with a 286/386-style flag
+image it takes its 386 code path and faults on the first `66h` prefix.
 
 ## Documentation
 
