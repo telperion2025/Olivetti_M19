@@ -36,15 +36,12 @@ PIC/PIT/DMA/keyboard/FDC organs, machine port bus, and a headless
 
 ## Run it
 
-The Olivetti ROMs and disk images are copyrighted and are not included in
-this repository; see [`ASSETS.md`](ASSETS.md). Fetch the ROMs first and
-install the Getting to Know disk from your own copy:
+The Olivetti ROMs and disk images in `roms/` and `disks/` are
+third-party copyrighted material kept for preservation; see
+[`ASSETS.md`](ASSETS.md). If they are ever removed, `python3
+tools/fetch_roms.py` downloads the ROMs from the Internet Archive.
 
-```bash
-python3 tools/fetch_roms.py --gtk path/to/M19GTK.IMD
-```
-
-Then, from this folder:
+From this folder:
 
 ```bash
 python3 -m m19                    # full boot: POST + DOS prompt, ~10 s
@@ -91,13 +88,13 @@ PyPy is the cheapest next lever; a dispatch-table core is the structural step.
 ## Artifacts
 
 - `roms/` — where the 16 KB 27128 BIOS ("Resident Diagnostics 3.62") and the
-  8 KB 2764 character generator go, base64-encoded. Not committed:
-  `tools/fetch_roms.py` downloads and verifies them (see `ASSETS.md`).
+  8 KB 2764 character generator, base64-encoded (Olivetti copyright; see
+  `ASSETS.md`). `tools/fetch_roms.py` can re-download and verify them.
 - `disks/` — where the "Getting to know the M19" 360 KB diskette
   (`M19GTK.IMD.b64`, decoded by `m19/imd.py`) and the rebuilt Olivetti OEM
   MS-DOS 3.20 + GW-BASIC 3.16 image (`M19DOS320.b64`, built by
-  `tools/mkdos320.py` from local DOS 3.20 files; see `docs/dos320/README.md`)
-  go. Not committed.
+  `tools/mkdos320.py`; see `docs/dos320/README.md`), plus the Customer Test
+  file set (Olivetti/Microsoft copyright; see `ASSETS.md`).
 - `third_party/glabios/` — GLaBIOS 0.4.2 reference ROMs (GPLv3, not Olivetti
   firmware).
 - `docs/` — the [documentation index](docs/README.md), the
@@ -129,8 +126,9 @@ Facts, source leads, and open decisions for this machine live in the root
 ## License
 
 The emulator code, tools, tests and the project's own documentation are
-released under the [MIT License](LICENSE). Olivetti and Microsoft firmware and
-software, and the third-party manuals and datasheets cited in
-[`resources.md`](resources.md), are not included and are not covered by this
-licence; see [`ASSETS.md`](ASSETS.md). The GLaBIOS ROMs in
+released under the [MIT License](LICENSE). The Olivetti and Microsoft firmware and
+software and the M19 reference documents kept in this repository are not
+covered by this licence. They remain their owners' property, are not needed
+to use the emulator, and will be removed on request from a rights holder; see
+[`ASSETS.md`](ASSETS.md). The GLaBIOS ROMs in
 `third_party/glabios/` are GPLv3.
