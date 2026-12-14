@@ -986,13 +986,14 @@ skips when they are absent (`tests/m19assets.py`); CI fetches the ROMs first.
 
 ### 17.1 Artifacts
 
-None of these are committed; see `../ASSETS.md`.
+These are third-party copyrighted material kept for preservation; see `../ASSETS.md`.
 
 | Artifact | Source | Notes |
 |---|---|---|
 | `roms/bios-27128.bin.b64` | archive.org `olivetti-m19-bios`; MD5-matched to Andrew's dump | 16 KB MBM27128, Resident Diagnostics 3.62, reset vector verified |
 | `roms/pcf3-2764.bin.b64` | same archive.org item; MD5-matched | 8 KB MBM2764 chargen, smiling-face glyph at 0x10 |
 | `disks/M19GTK.IMD.b64` | olivrea.de id 10739 = archive.org `m-19-gtk` | 360 KB ImageDisk 1.18, 80 tracks, DOS 2.x + GTK tutorial |
+| `disks/m19cust-*.b64` | olivrea.de id 10735 | Customer Test file set |
 | `disks/M19DOS320.b64` | built by `tools/mkdos320.py` | Olivetti OEM DOS 3.20 + GW-BASIC 3.16 + tools/programs |
 
 ### 17.2 Documents

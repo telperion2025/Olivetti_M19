@@ -19,6 +19,23 @@ CF, PF, AF, ZF, SF, TF, IF_, DF, OF = 0, 2, 4, 6, 7, 8, 9, 10, 11
 
 PARITY = [bin(v).count("1") % 2 == 0 for v in range(256)]
 
+# [C] 8086/8088 FLAGS image: bits 12-15 always read as 1, bit 1 always 1,
+# bits 3 and 5 always 0. The 286 clears 12-15 in real mode, so the classic
+# CPU-detection probe (PUSHF / clear 12-15 / POPF / PUSHF) relies on these
+# bits reading back as F000h to identify an 8086/8088.
+FLAGS_DEFINED = 0x0FD5
+FLAGS_ONES = 0xF002
+
+
+def flags_image(f):
+    """FLAGS as an 8088 pushes them (PUSHF, INT, hardware interrupt)."""
+    return (f & FLAGS_DEFINED) | FLAGS_ONES
+
+
+def flags_load(v):
+    """Internal FLAGS from a popped word (POPF, IRET); upper bits implicit."""
+    return (v & FLAGS_DEFINED) | 0x0002
+
 from .timing import ea_cycles, estimate  # noqa: E402  (diagnostic ledger)
 
 
@@ -46,6 +63,10 @@ class CPU:
         self._cs = 0       # cached CS for fetch8 (updated once per step)
         self._ea = 0       # effective-address clocks for the optional ledger
         self.ledger = None # optional timing.Ledger (diagnostic; off by default)
+        # Shift/rotate count mask. None = Intel 8088: the full 8-bit CL
+        # count is used (the M19 BIOS POST identifies "CPU (i8088)").
+        # Set 0x1F to model the NEC V20 / 80186, which mask to 5 bits [C].
+        self.shift_count_mask = None
 
     # ------------- registers -------------
     def get8(self, name):
@@ -208,7 +229,7 @@ class CPU:
     # ------------- interrupts -------------
     def interrupt(self, vector):
         """INT: push FLAGS, CS, IP; jump through IVT; clear IF, TF. [C]"""
-        self.push(self.f)
+        self.push(flags_image(self.f))
         self.push(self.sreg["CS"])
         self.push(self.ip)
         self.setf(IF_, False)
@@ -523,7 +544,12 @@ class CPU:
             self.setf(CF, save)
             return
         if 0x50 <= op <= 0x57:
-            self.push(self.r[REG16[op & 7]])
+            if op == 0x54:
+                # PUSH SP: the 8086/8088 decrements SP first and stores the
+                # NEW value (the 286+ stores the old one) [C iAPX 86/88]
+                self.push((self.r["SP"] - 2) & 0xFFFF)
+            else:
+                self.push(self.r[REG16[op & 7]])
             return
         if 0x58 <= op <= 0x5F:
             self.r[REG16[op & 7]] = self.pop()
@@ -631,10 +657,10 @@ class CPU:
             self.ip = off
             return
         if op == 0x9C:
-            self.push(self.f)
+            self.push(flags_image(self.f))
             return
         if op == 0x9D:
-            self.f = self.pop() & 0xFFFF
+            self.f = flags_load(self.pop())
             return
         if op == 0x9E:  # SAHF
             ah = self.get8("AH")
@@ -724,7 +750,7 @@ class CPU:
         if op == 0xCF:  # IRET
             self.ip = self.pop()
             self.sreg["CS"] = self.pop()
-            self.f = self.pop()
+            self.f = flags_load(self.pop())
             return
         if 0xD0 <= op <= 0xD3:
             return self._grp2(op)
@@ -901,7 +927,12 @@ class CPU:
         mask = 0xFFFF if w else 0xFF
         bits = 16 if w else 8
         sign = 1 << (bits - 1)
-        n &= 0x1F
+        # The 8086/8088 uses the full 8-bit CL count; masking to 5 bits
+        # is NEC V20 / 80186 behaviour [C]. Counts at or above the operand
+        # width still run (ROL/ROR/RCL/RCR reduce modulo their width below;
+        # shifts fall through to all-zero / all-sign).
+        if self.shift_count_mask is not None:
+            n &= self.shift_count_mask
         if n == 0:
             return None
         if kind == 0:  # ROL

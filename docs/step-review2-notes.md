@@ -33,7 +33,13 @@ edge-test module `tests/test_edge.py` (57 tests). Gate: 192 tests OK
   (CX=0 -> 0 reps), LOOP decrements first (CX=0 -> 65536). Both pinned.
 - Shift counts are masked to 5 bits (`n &= 0x1F`): correct for the M19's
   NEC V20 / 80186-style core [C], pinned by test_count_masked_to_5_bits_v20.
+  *Superseded:* the BIOS POST reports `CPU (i8088)` and the design spec's
+  base build is the 8088, so the default now uses the full CL count;
+  `CPU.shift_count_mask = 0x1F` opts into V20 masking.
 - PUSH SP pushes the pre-decrement value [C 8086], pinned.
+  *Superseded:* that is 286 behaviour; the 8086/8088 push the decremented
+  SP. Now pinned by test_push_sp_pushes_decremented. PUSHF/INT also push
+  FLAGS with bits 12-15 set, as the 8088 does.
 - PIC `highest()` masking with `~imr` is correct under Python ints
   (two's-complement bit n of ~imr is the complement of bit n of imr).
 

@@ -9,6 +9,7 @@ from m19.disk import Disk, DiskError
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = ROOT / "disks" / "M19DOS320.b64"
+PEROS_SRC = ROOT / "docs" / "Dos disk 1" / "PEROS.BAS"
 
 
 @unittest.skipUnless(IMAGE.exists(), "M19DOS320 image not built")
@@ -21,8 +22,11 @@ class TestDisk(unittest.TestCase):
         self.assertIn("IBMBIO.COM", names)
         self.assertIn("GWBASIC.EXE", names)
         self.assertIn("HIPHOP.BAS", names)
-        self.assertEqual(self.d.read("PEROS.BAS"),
-                         (ROOT / "docs" / "Dos disk 1" / "PEROS.BAS").read_bytes())
+        self.assertIn("PEROS.BAS", names)
+
+    @unittest.skipUnless(PEROS_SRC.exists(), "DOS disk 1 sources not present")
+    def test_read_matches_source(self):
+        self.assertEqual(self.d.read("PEROS.BAS"), PEROS_SRC.read_bytes())
 
     def test_add_read_remove_multicluster(self):
         free0 = self.d.free_clusters()

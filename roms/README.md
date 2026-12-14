@@ -1,13 +1,15 @@
 # M19 ROM images
 
 The Olivetti ROMs are copyrighted (Ing. C. Olivetti & C., S.p.A., 1985) and
-are **not distributed with this repository**. Fetch them with:
+are kept here for preservation only; they are not covered by the project's
+MIT licence and will be removed on request from the rights holder (see
+`../ASSETS.md`). If they are missing, re-create them with:
 
     python3 tools/fetch_roms.py                 # from archive.org
     python3 tools/fetch_roms.py --from-dir DIR  # from local copies
 
-The script verifies each file's SHA-1 and writes the base64 files below,
-which are git-ignored. Tests that need them skip when they are missing.
+The script verifies each file's SHA-1. Tests that need them skip when they
+are missing.
 
 Both dumps come from the Internet Archive item `olivetti-m19-bios`
 ("Olivetti M19 BIOS eprom dump (Resident Diagnostics 3.62)"),
