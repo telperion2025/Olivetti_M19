@@ -40,6 +40,11 @@ The Intel iAPX handbooks, the Olivetti M21/M24 Theory of Operation, and the
 Faraday/Proton datasheets are cited in [`resources.md`](resources.md) with
 their sources but are not committed (`docs/*.pdf` is git-ignored).
 
+The optional Paku Paku demo disk, `disks/M19PAKU.img`, is not committed
+either (`disks/*.img` is git-ignored). Build it locally with
+`tools/mkpaku.py` from the public-domain Paku Paku 1.6 files and the DOS
+3.20 image.
+
 ## Fetching the ROMs instead
 
 ```bash
