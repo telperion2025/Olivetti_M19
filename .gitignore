@@ -6,3 +6,4 @@ disks/*.img
 # (The M19 brochure and the TH99 M19 card are the tracked exceptions.)
 docs/*.pdf
 __pycache__/
+*.pyc
