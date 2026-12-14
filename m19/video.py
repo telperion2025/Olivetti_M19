@@ -2,8 +2,22 @@
 
 Sources and confidence marks in resources.md / design-spec.md. Summary:
 - 6845-shaped CGA at 3D4h/3D5h, mode 3D8h, colour 3D9h, status 3DAh. [C]
-- Plantronics Colorplus: 32 KB at B8000, bank register 3DDh bit0 = second
-  16 KB plane. [S]
+- Plantronics ColorPlus [S, two emulators agree; see resources.md]: 32 KB
+  at B8000 as two 16 KB planes (plane 0 at B8000, plane 1 at BC000), each
+  laid out like CGA graphics memory (even lines +0000, odd lines +2000).
+  Control register 3DDh, written after setting an ordinary CGA graphics mode:
+    bit4 = 320x200 16 colours: per pixel, plane 0 gives a 2-bit pair
+           (high bit = red, low bit = green) and plane 1 a pair
+           (high bit = blue, low bit = intensity) -> IRGB index.
+    bit5 = 640x200 4 colours: per pixel, plane 0 gives bit0 and plane 1
+           bit1 of a 2-bit index into the normal CGA 4-colour palette
+           (3D9h background/palette/intensity, 3D8h bit2 = cyan/red/white).
+    bit6 = swap planes for the CPU: plane 1 appears at B8000, plane 0 at
+           BC000 (only while bit4 or bit5 is set and 3D8h is in graphics).
+  bit4 wins if both bit4 and bit5 are set; neither = plain CGA.
+  Sources: John Elliott's ColorPlus notes (seasip.info/VintagePC/
+  plantronics.html) for the bits and plane addresses; 86Box
+  vid_cga_colorplus.c and MAME isa/cga.cpp for the pixel packing.
 - M19 extension register 3DBh [C BIOS decode, docs/step-g1-notes.md]: the
   BIOS helper F000:F5DD writes 3DBh = AH|BL on every video setup; AH is
   0xA2 when the current mode ([0x40:0x49]) is 0x40, else 0xA0 (mode 6) /
@@ -31,7 +45,8 @@ class Video:
         self.crtc_index = 0
         self.crtc = [0] * 18   # 6845 registers [C] doctrine
         self.ctrl_3db = 0      # M19 extension register [S]
-        self.bank_3dd = 0      # Plantronics plane select [S]
+        self.bank_3dd = 0      # Plantronics ColorPlus control 3DDh [S]
+        self._planes_swapped = False   # 3DDh bit6 applied to the CPU view
         self.mode2_3de = 0     # 3DEh mode select 2: readable, cleared by reset [C]
         self.ext_3df = 0       # 3DFh write-only extension latch [C BIOS decode]
 
@@ -79,12 +94,14 @@ class Video:
                 self.crtc[idx] = v & 0xFF
         elif port == 0x3D8:
             self.mode = v & 0x3F
+            self._sync_plane_swap()
         elif port == 0x3D9:
             self.color = v & 0x3F
         elif port == 0x3DB:
             self.ctrl_3db = v & 0xFF
         elif port == 0x3DD:
             self.bank_3dd = v & 0xFF
+            self._sync_plane_swap()
         elif port == 0x3DE:
             self.mode2_3de = v & 0xFF
         elif port == 0x3DF:
@@ -113,19 +130,67 @@ class Video:
         chosen by bits 0-3 of the colour select register']."""
         return self.color & 0x0F
 
+    def colorplus_mode(self):
+        """The active ColorPlus extra mode: "c16" (320x200x16), "c4hi"
+        (640x200x4) or None. Needs 3D8h graphics; 3DDh bit4 wins over bit5
+        [S seasip + 86Box]. The M19 640x400 mode takes precedence."""
+        if not self.mode & 2 or self.hires400_active():
+            return None
+        if self.bank_3dd & 0x10:
+            return "c16"
+        if self.bank_3dd & 0x20:
+            return "c4hi"
+        return None
+
+    def _sync_plane_swap(self):
+        """Apply 3DDh bit6 to the CPU view of video RAM.
+
+        On the card the swap is an address XOR (A14) on CPU accesses
+        [86Box vid_cga_colorplus.c]. Memory here has no I/O hooks, so the
+        same effect is had by exchanging the two 16 KB halves whenever the
+        swap turns on or off: the CPU keeps reading and writing B8000-BFFFF
+        directly, and plane(i) knows which half holds which display plane.
+        """
+        want = bool(self.bank_3dd & 0x40) and self.colorplus_mode() is not None
+        if want != self._planes_swapped:
+            m = self.mem.m
+            lo = CGA_TEXT_BASE
+            hi = CGA_TEXT_BASE + 0x4000
+            m[lo:hi], m[hi:hi + 0x4000] = m[hi:hi + 0x4000], m[lo:hi]
+            self._planes_swapped = want
+
+    def palette4(self):
+        """The CGA 4-colour palette as four 16-colour indices [C, IBM CGA].
+
+        Entry 0 is the background, 3D9h bits 0-3. Entries 1-3 are
+        green/red/brown (3D9h bit5 clear), cyan/magenta/white (bit5 set) or
+        cyan/red/white (3D8h bit2, the mode 5 "colour burst off" palette);
+        3D9h bit4 selects the bright versions. ColorPlus 640x200x4 uses the
+        same palette [86Box vid_cga_colorplus.c]."""
+        if self.mode & 0x04:
+            fg = (3, 4, 7)
+        elif self.color & 0x20:
+            fg = (3, 5, 7)
+        else:
+            fg = (2, 4, 6)
+        bright = 8 if self.color & 0x10 else 0
+        return [self.color & 0x0F] + [c | bright for c in fg]
+
     def resolution(self):
-        """Returns (w, h, kind) for the current state; kind text/c16/c4/mono."""
+        """Returns (w, h, kind) for the current state.
+
+        kind: text, mono (640x400), c2 (640x200x2), c4 (320x200x4),
+        c16 (ColorPlus 320x200x16), c4hi (ColorPlus 640x200x4)."""
         if self.hires400_active():
             return (640, 400, "mono")      # [C] the M19 mode
         if self.is_graphics():
-            if self.mode & 0x10:
-                # 640x200 (mode 6): 1 bit/pixel, or Colorplus 4-colour [S]
-                if self.bank_3dd & 1:
-                    return (640, 200, "c4")
-                return (640, 200, "c2")
-            # 320x200, 2 bits/pixel, or Colorplus 16-colour [S]
-            if self.bank_3dd & 1:
+            cp = self.colorplus_mode()
+            if cp == "c16":
                 return (320, 200, "c16")
+            if cp == "c4hi":
+                return (640, 200, "c4hi")
+            if self.mode & 0x10:
+                return (640, 200, "c2")
             return (320, 200, "c4")
         cols = 40 if (self.mode & 1) else 80
         return (cols, 25, "text")
@@ -136,8 +201,14 @@ class Video:
         return bytes(self.mem.m[CGA_TEXT_BASE:CGA_TEXT_BASE + 0x8000])
 
     def plane(self, i):
-        return bytes(self.mem.m[CGA_TEXT_BASE + 0x4000 * (i & 1):
-                                CGA_TEXT_BASE + 0x4000 * (i & 1) + 0x4000])
+        """Display plane i (0 or 1) as 16 KB, whatever the CPU swap."""
+        half = (i & 1) ^ (1 if self._planes_swapped else 0)
+        base = CGA_TEXT_BASE + 0x4000 * half
+        return bytes(self.mem.m[base:base + 0x4000])
+
+    def _plane_byte(self, i, offset):
+        half = (i & 1) ^ (1 if self._planes_swapped else 0)
+        return self.mem.m[CGA_TEXT_BASE + 0x4000 * half + offset]
 
     def pixel_640x400(self, x, y):
         """[C family, M24/M21 ToO p.156] 640x400 layout: the 32 KB buffer at
@@ -159,16 +230,32 @@ class Video:
         byte = self.mem.m[CGA_TEXT_BASE + offset]
         return (byte >> (7 - (x % 8))) & 1
 
-    def pixel_320x200(self, x, y, four_colour=True):
-        """CGA modes 4/5 interleave [C]; Colorplus 16-colour combines the two
-        planes' 2-bit values into a 4-bit colour index [S]."""
+    def pixel_320x200(self, x, y):
+        """CGA modes 4/5 interleave [C]: a 2-bit palette entry (0-3).
+        In ColorPlus 320x200x16 the result is a 16-colour IRGB index: plane 0
+        supplies red (high bit of the pair) and green (low bit), plane 1
+        blue (high) and intensity (low) [S, 86Box + MAME agree]."""
         if not (0 <= x < 320 and 0 <= y < 200):
             raise ValueError("outside 320x200")
         offset = (y // 2) * 80 + (0x2000 if y & 1 else 0) + (x // 4)
-        byte = self.plane(0)[offset]
-        c0 = (byte >> (6 - 2 * (x % 4))) & 3
-        if self.bank_3dd & 1:
-            b2 = self.plane(1)[offset]
-            c1 = (b2 >> (6 - 2 * (x % 4))) & 3
-            return (c1 << 2) | c0  # 16-colour index [S]
-        return c0
+        shift = 6 - 2 * (x % 4)
+        p0 = (self._plane_byte(0, offset) >> shift) & 3
+        if self.colorplus_mode() != "c16":
+            return p0
+        p1 = (self._plane_byte(1, offset) >> shift) & 3
+        red, green = p0 >> 1, p0 & 1
+        blue, intensity = p1 >> 1, p1 & 1
+        return (intensity << 3) | (red << 2) | (green << 1) | blue
+
+    def pixel_640x200x4(self, x, y):
+        """ColorPlus 640x200x4: a 2-bit palette entry, bit0 from plane 0 and
+        bit1 from plane 1, 1 bit per pixel per plane, MSB first, CGA
+        interleave [S, 86Box + MAME agree; seasip's prose names the planes
+        the other way round]."""
+        if not (0 <= x < 640 and 0 <= y < 200):
+            raise ValueError("outside 640x200")
+        offset = (y // 2) * 80 + (0x2000 if y & 1 else 0) + (x // 8)
+        shift = 7 - (x % 8)
+        b0 = (self._plane_byte(0, offset) >> shift) & 1
+        b1 = (self._plane_byte(1, offset) >> shift) & 1
+        return (b1 << 1) | b0

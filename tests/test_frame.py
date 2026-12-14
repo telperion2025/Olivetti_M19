@@ -75,10 +75,51 @@ class TestFrame(unittest.TestCase):
     def test_640x200_frame(self):
         m = M19()
         m.port_out(0x3D8, 0x1A)
+        m.port_out(0x3D9, 0x3F)        # the BIOS's mode 6 value: white
         m.mem.pwrite8(0xB8000, 0x80)
         w, h, rows = render_frame(m)
         self.assertEqual((w, h), (640, 200))
         self.assertEqual(rows[0][0], (255, 255, 255))
+        m.port_out(0x3D9, 0x0E)        # foreground = 3D9h bits 0-3 [C]
+        self.assertEqual(render_frame(m)[2][0][0], (255, 255, 85))
+
+    def test_cga_320x200_palette_from_3d9(self):
+        m = M19()
+        m.port_out(0x3D8, 0x2A)        # mode 4
+        m.port_out(0x3D9, 0x30)        # BIOS value: palette 1, bright
+        m.mem.pwrite8(0xB8000, 0b00011011)   # pixels 0,1,2,3
+        rows = render_frame(m)[2]
+        self.assertEqual(rows[0][:4], [(0, 0, 0), (85, 255, 255),
+                                       (255, 85, 255), (255, 255, 255)])
+        m.port_out(0x3D9, 0x01)        # palette 0, dim, blue background
+        rows = render_frame(m)[2]
+        self.assertEqual(rows[0][:4], [(0, 0, 170), (0, 170, 0),
+                                       (170, 0, 0), (170, 85, 0)])
+
+    def test_colorplus_320x200x16_frame(self):
+        m = M19()
+        m.port_out(0x3D8, 0x0A)
+        m.port_out(0x3DD, 0x10)
+        # First pixel: plane 0 pair 10 (red), plane 1 pair 01 (intensity)
+        # -> bright red. Second pixel: plane 1 pair 10 -> blue.
+        m.mem.pwrite8(0xB8000, 0b10000000)
+        m.mem.pwrite8(0xBC000, 0b01100000)
+        w, h, rows = render_frame(m)
+        self.assertEqual((w, h), (320, 200))
+        self.assertEqual(rows[0][0], (255, 85, 85))
+        self.assertEqual(rows[0][1], (0, 0, 170))
+
+    def test_colorplus_640x200x4_frame(self):
+        m = M19()
+        m.port_out(0x3D8, 0x1A)
+        m.port_out(0x3D9, 0x30)        # cyan/magenta/white, bright
+        m.port_out(0x3DD, 0x20)
+        m.mem.pwrite8(0xB8000, 0b10100000)   # plane 0: pixels 0 and 2
+        m.mem.pwrite8(0xBC000, 0b01100000)   # plane 1: pixels 1 and 2
+        w, h, rows = render_frame(m)
+        self.assertEqual((w, h), (640, 200))
+        self.assertEqual(rows[0][:4], [(85, 255, 255), (255, 85, 255),
+                                       (255, 255, 255), (0, 0, 0)])
 
     def test_text_mode_renders_glyphs(self):
         m = M19()
