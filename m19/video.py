@@ -17,7 +17,8 @@ Sources and confidence marks in resources.md / design-spec.md. Summary:
   bit4 wins if both bit4 and bit5 are set; neither = plain CGA.
   Sources: John Elliott's ColorPlus notes (seasip.info/VintagePC/
   plantronics.html) for the bits and plane addresses; 86Box
-  vid_cga_colorplus.c and MAME isa/cga.cpp for the pixel packing.
+  vid_cga_colorplus.c for the pixel packing and the swap; MAME
+  isa/cga.cpp's disabled (#if 0) Plantronics code packs pixels the same way.
 - M19 extension register 3DBh [C BIOS decode, docs/step-g1-notes.md]: the
   BIOS helper F000:F5DD writes 3DBh = AH|BL on every video setup; AH is
   0xA2 when the current mode ([0x40:0x49]) is 0x40, else 0xA0 (mode 6) /
@@ -99,6 +100,7 @@ class Video:
             self.color = v & 0x3F
         elif port == 0x3DB:
             self.ctrl_3db = v & 0xFF
+            self._sync_plane_swap()   # 640x400 overrides ColorPlus
         elif port == 0x3DD:
             self.bank_3dd = v & 0xFF
             self._sync_plane_swap()

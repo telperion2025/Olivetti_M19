@@ -360,7 +360,8 @@ from John Elliott, *Plantronics ColorPlus: Notes*
 bit5 = 640x200x4, bit6 = swap planes, bit4 wins if both set; plane 0 at
 B8000, plane 1 at BC000. Pixel packing taken from 86Box
 `src/video/vid_cga_colorplus.c` and MAME `src/devices/bus/isa/cga.cpp`
-(old, disabled Plantronics code), which agree [S]: 320x200x16 = plane 0
+(old Plantronics code, disabled with `#if 0`, so a weaker second
+source), which agree [S]; the plane-swap model follows 86Box. 320x200x16 = plane 0
 pair (R hi, G lo) + plane 1 pair (B hi, I lo); 640x200x4 = plane 0 bit0,
 plane 1 bit1 into the CGA 4-colour palette. Elliott's prose assigns
 "red" to plane 0 in 640x200x4, which does not match either emulator's

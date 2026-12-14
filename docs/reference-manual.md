@@ -361,8 +361,8 @@ mode `0x40` (640×400); the discriminator is `3DBh bit1` (`0xA0` vs `0xA2`).
   green/red/brown or cyan/magenta/white by 3D9h bit5, cyan/red/white with
   3D8h bit2, bright with 3D9h bit4).
 - **Plantronics ColorPlus** [S: bits and plane addresses from John Elliott's
-  notes; pixel packing from 86Box `vid_cga_colorplus.c` and MAME
-  `isa/cga.cpp`, which agree]: two 16 KB planes, plane 0 at `B8000` and
+  notes; pixel packing from 86Box `vid_cga_colorplus.c`, matched by
+  MAME `isa/cga.cpp`'s disabled (`#if 0`) Plantronics code; swap from 86Box]: two 16 KB planes, plane 0 at `B8000` and
   plane 1 at `BC000`, each with the CGA even/odd interleave.
   - `320×200×16` (`3DDh bit4`): each pixel is a 2-bit pair in both planes.
     Plane 0's pair is red (high bit) and green (low bit); plane 1's is blue

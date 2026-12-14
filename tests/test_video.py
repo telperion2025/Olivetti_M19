@@ -175,6 +175,22 @@ class TestColorPlus(unittest.TestCase):
         m.port_out(0x3D8, 0x29)                  # back to text: undone
         self.assertEqual(m.mem.pread8(0xB8000), 0x41)
 
+    def test_swap_follows_640x400_select(self):
+        """3DBh bit1 (640x400) overrides ColorPlus, so it must undo the swap
+        at once; a later 3D8h write must not swap memory under the picture."""
+        m = M19()
+        m.port_out(0x3D8, 0x1E)
+        m.port_out(0x3DB, 0xA0)                  # mode 6
+        m.port_out(0x3DD, 0x60)                  # c4hi + swap
+        m.port_out(0x3DB, 0xA2)                  # enter 640x400: swap off
+        self.assertEqual(m.video.resolution(), (640, 400, "mono"))
+        for i in range(80):
+            m.mem.pwrite8(0xB8000 + i, 0xFF)     # row 0 all set
+        m.port_out(0x3D8, 0x1E)
+        self.assertTrue(all(m.video.pixel_640x400(x, 0) for x in range(640)))
+        m.port_out(0x3DB, 0xA0)                  # back to 640x200: swap on
+        self.assertEqual(m.mem.pread8(0xBC000), 0xFF)
+
     def test_palette4(self):
         m = M19()
         m.port_out(0x3D8, 0x2A)
