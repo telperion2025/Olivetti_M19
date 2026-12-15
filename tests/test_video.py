@@ -81,8 +81,29 @@ class TestResolutions(unittest.TestCase):
     def test_plantronics_16color(self):
         m = M19()
         m.port_out(0x3D8, 0x0A)
-        m.port_out(0x3DD, 0x01)  # second plane [S]
+        m.port_out(0x3DD, 0x10)  # ColorPlus 320x200x16 [S]
         self.assertEqual(m.video.resolution(), (320, 200, "c16"))
+
+    def test_plantronics_4color_hires(self):
+        m = M19()
+        m.port_out(0x3D8, 0x1A)
+        m.port_out(0x3DD, 0x20)  # ColorPlus 640x200x4 [S]
+        self.assertEqual(m.video.resolution(), (640, 200, "c4hi"))
+        m.port_out(0x3DD, 0x30)  # bit4 takes precedence [S seasip]
+        self.assertEqual(m.video.resolution(), (320, 200, "c16"))
+
+    def test_plantronics_needs_graphics_mode(self):
+        m = M19()
+        m.port_out(0x3D8, 0x29)  # text
+        m.port_out(0x3DD, 0x10)
+        self.assertEqual(m.video.resolution()[2], "text")
+
+    def test_640x400_beats_plantronics(self):
+        m = M19()
+        m.port_out(0x3D8, 0x1E)
+        m.port_out(0x3DB, 0xA2)
+        m.port_out(0x3DD, 0x30)
+        self.assertEqual(m.video.resolution(), (640, 400, "mono"))
 
     def test_640x400_mode(self):
         """The M19 640x400 mode: 3D8h bit4 (640-wide) + 3DBh bit1 (mode 0x40).
@@ -94,6 +115,91 @@ class TestResolutions(unittest.TestCase):
         # same 3D8 with mode-6 3DB value -> 640x200, not 400 [C]
         m.port_out(0x3DB, 0xA0)
         self.assertEqual(m.video.resolution(), (640, 200, "c2"))
+
+
+class TestColorPlus(unittest.TestCase):
+    """Plantronics ColorPlus pixel packing [S: 86Box vid_cga_colorplus.c and
+    MAME isa/cga.cpp agree; bits and plane addresses from seasip]."""
+
+    def test_320x200x16_irgb_from_both_planes(self):
+        m = M19()
+        m.port_out(0x3D8, 0x0A)
+        m.port_out(0x3DD, 0x10)
+        # Pixel 3 of line 1 (odd line -> +0x2000): plane 0 pair 11 (R, G),
+        # plane 1 pair 11 (B, I) -> 15 (white). Pixel 0: plane 0 01 (green).
+        m.mem.pwrite8(0xB8000 + 0x2000, 0b01000011)
+        m.mem.pwrite8(0xBC000 + 0x2000, 0b00000011)
+        self.assertEqual(m.video.pixel_320x200(3, 1), 15)
+        self.assertEqual(m.video.pixel_320x200(0, 1), 2)
+        # Without ColorPlus the same byte reads as plain CGA 2-bit values.
+        m.port_out(0x3DD, 0x00)
+        self.assertEqual(m.video.pixel_320x200(3, 1), 3)
+        self.assertEqual(m.video.pixel_320x200(0, 1), 1)
+
+    def test_640x200x4_bits(self):
+        m = M19()
+        m.port_out(0x3D8, 0x1A)
+        m.port_out(0x3DD, 0x20)
+        m.mem.pwrite8(0xB8000 + 80 + 79, 0x01)   # line 2, last byte
+        m.mem.pwrite8(0xBC000 + 80 + 79, 0x01)
+        m.mem.pwrite8(0xBC000 + 0x2000, 0x80)    # line 1, pixel 0
+        self.assertEqual(m.video.pixel_640x200x4(639, 2), 3)
+        self.assertEqual(m.video.pixel_640x200x4(0, 1), 2)
+        self.assertEqual(m.video.pixel_640x200x4(0, 0), 0)
+
+    def test_plane_swap_moves_cpu_view(self):
+        m = M19()
+        m.port_out(0x3D8, 0x0A)
+        m.port_out(0x3DD, 0x10)
+        m.mem.pwrite8(0xB8000, 0xC0)             # plane 0, pixel 0 = R+G
+        m.port_out(0x3DD, 0x50)                  # swap on
+        # The CPU now sees plane 1 at B8000 and plane 0 at BC000.
+        self.assertEqual(m.mem.pread8(0xB8000), 0x00)
+        self.assertEqual(m.mem.pread8(0xBC000), 0xC0)
+        m.mem.pwrite8(0xB8000, 0xC0)             # CPU writes plane 1
+        self.assertEqual(m.video.plane(0)[0], 0xC0)
+        self.assertEqual(m.video.plane(1)[0], 0xC0)
+        self.assertEqual(m.video.pixel_320x200(0, 0), 15)
+        m.port_out(0x3DD, 0x10)                  # swap off again
+        self.assertEqual(m.mem.pread8(0xB8000), 0xC0)
+        self.assertEqual(m.mem.pread8(0xBC000), 0xC0)
+
+    def test_swap_ignored_outside_colorplus_graphics(self):
+        m = M19()
+        m.port_out(0x3D8, 0x29)                  # text mode
+        m.mem.pwrite8(0xB8000, 0x41)
+        m.port_out(0x3DD, 0x50)                  # swap + c16, but text
+        self.assertEqual(m.mem.pread8(0xB8000), 0x41)
+        m.port_out(0x3D8, 0x0A)                  # graphics: swap applies
+        self.assertEqual(m.mem.pread8(0xBC000), 0x41)
+        m.port_out(0x3D8, 0x29)                  # back to text: undone
+        self.assertEqual(m.mem.pread8(0xB8000), 0x41)
+
+    def test_swap_follows_640x400_select(self):
+        """3DBh bit1 (640x400) overrides ColorPlus, so it must undo the swap
+        at once; a later 3D8h write must not swap memory under the picture."""
+        m = M19()
+        m.port_out(0x3D8, 0x1E)
+        m.port_out(0x3DB, 0xA0)                  # mode 6
+        m.port_out(0x3DD, 0x60)                  # c4hi + swap
+        m.port_out(0x3DB, 0xA2)                  # enter 640x400: swap off
+        self.assertEqual(m.video.resolution(), (640, 400, "mono"))
+        for i in range(80):
+            m.mem.pwrite8(0xB8000 + i, 0xFF)     # row 0 all set
+        m.port_out(0x3D8, 0x1E)
+        self.assertTrue(all(m.video.pixel_640x400(x, 0) for x in range(640)))
+        m.port_out(0x3DB, 0xA0)                  # back to 640x200: swap on
+        self.assertEqual(m.mem.pread8(0xBC000), 0xFF)
+
+    def test_palette4(self):
+        m = M19()
+        m.port_out(0x3D8, 0x2A)
+        m.port_out(0x3D9, 0x30)
+        self.assertEqual(m.video.palette4(), [0, 11, 13, 15])
+        m.port_out(0x3D9, 0x04)
+        self.assertEqual(m.video.palette4(), [4, 2, 4, 6])
+        m.port_out(0x3D8, 0x2E)                  # mode 5 (3D8h bit2)
+        self.assertEqual(m.video.palette4(), [4, 3, 4, 7])
 
 
 class Test640x400Layout(unittest.TestCase):

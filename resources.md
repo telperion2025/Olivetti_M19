@@ -351,3 +351,22 @@ unobtainable; bit map derived from per-mode INT 10h AH=0 probes instead:
 3DB bit7 always set, bit1 = 640x400 (mode 0x40), bit2 = 80-col text echo,
 bit0 = caller BL, bit5 path flag [C table, rest S]. Full per-mode table of
 3D8/3DB/3D9/3DF writes recorded there. 128 tests OK.
+
+## Plantronics ColorPlus register model (2026-12-14)
+
+Earlier code guessed 3DDh bit0 = "second plane". Replaced with the model
+from John Elliott, *Plantronics ColorPlus: Notes*
+(seasip.info/VintagePC/plantronics.html, 2015) [S]: 3DDh bit4 = 320x200x16,
+bit5 = 640x200x4, bit6 = swap planes, bit4 wins if both set; plane 0 at
+B8000, plane 1 at BC000. Pixel packing taken from 86Box
+`src/video/vid_cga_colorplus.c` and MAME `src/devices/bus/isa/cga.cpp`
+(old Plantronics code, disabled with `#if 0`, so a weaker second
+source), which agree [S]; the plane-swap model follows 86Box. 320x200x16 = plane 0
+pair (R hi, G lo) + plane 1 pair (B hi, I lo); 640x200x4 = plane 0 bit0,
+plane 1 bit1 into the CGA 4-colour palette. Elliott's prose assigns
+"red" to plane 0 in 640x200x4, which does not match either emulator's
+code; the code is followed. Not checked against M19 hardware: the M19 BIOS
+never writes 3DDh during INT 10h mode sets (step G3 probe), so ColorPlus
+modes are set by programs directly. Whether 3DDh reads back on the M19 is
+unknown; the model returns the latch.
+

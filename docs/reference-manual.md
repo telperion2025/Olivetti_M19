@@ -325,7 +325,7 @@ further devices are stubs. See Appendix A for the complete map.
 | `3D9` | R/W | CGA colour register (masked `0x3F`) |
 | `3DA` | R | Status: bit0 h-retrace, bit3 v-retrace |
 | `3DB` | R/W | M19 control register; **bit1 = 640×400 select** [C BIOS decode] |
-| `3DD` | R/W | Plantronics plane/bank select; bit0 = second plane [S] |
+| `3DD` | R/W | Plantronics ColorPlus control: bit4 = 320×200×16, bit5 = 640×200×4, bit6 = swap planes for the CPU [S] |
 | `3DE` | R/W | M19 mode-select 2; readable, reset-cleared [C] |
 | `3DF` | W | M19 extension latch; reads `0xFF` [C] |
 
@@ -341,10 +341,10 @@ address, and scanline effects are not rendered.
 | Condition | Result |
 |---|---|
 | `3D8h bit4` and `3DBh bit1` set | `640×400 mono` |
-| graphics + `3D8h bit4` + `3DDh bit0` clear | `640×200` 2-colour (`c2`) |
-| graphics + `3D8h bit4` + `3DDh bit0` set | `640×200` 4-colour (`c4`) |
-| graphics + `3D8h bit4` clear + `3DDh bit0` clear | `320×200` 4-colour (`c4`) |
-| graphics + `3D8h bit4` clear + `3DDh bit0` set | `320×200` 16-colour (`c16`) |
+| graphics + `3DDh bit4` | `320×200` 16-colour ColorPlus (`c16`) |
+| graphics + `3DDh bit5` (bit4 clear) | `640×200` 4-colour ColorPlus (`c4hi`) |
+| graphics + `3D8h bit4`, no ColorPlus bit | `640×200` 2-colour (`c2`) |
+| graphics, `3D8h bit4` clear, no ColorPlus bit | `320×200` 4-colour (`c4`) |
 | text | 40 or 80 columns × 25 rows |
 
 `is_text()` is `not (mode & 2) and not hires400_active()`; `is_graphics()` is
@@ -356,9 +356,24 @@ mode `0x40` (640×400); the discriminator is `3DBh bit1` (`0xA0` vs `0xA2`).
 - **Text**: `B8000`, `(char, attr)` pairs, `cols*2` bytes per row.
 - **640×200**: even lines at `+0000`, odd lines at `+2000`, 80 bytes/line,
   MSB-first.
-- **320×200**: even/odd line interleave; 2 bits/pixel; unless the Plantronics
-  plane is selected, in which case the second 16 KB plane supplies the high
-  two bits for a 4-bit colour index.
+- **320×200**: even/odd line interleave; 2 bits/pixel, MSB pair first, into
+  the CGA 4-colour palette (`palette4()`: background 3D9h bits 0–3,
+  green/red/brown or cyan/magenta/white by 3D9h bit5, cyan/red/white with
+  3D8h bit2, bright with 3D9h bit4).
+- **Plantronics ColorPlus** [S: bits and plane addresses from John Elliott's
+  notes; pixel packing from 86Box `vid_cga_colorplus.c`, matched by
+  MAME `isa/cga.cpp`'s disabled (`#if 0`) Plantronics code; swap from 86Box]: two 16 KB planes, plane 0 at `B8000` and
+  plane 1 at `BC000`, each with the CGA even/odd interleave.
+  - `320×200×16` (`3DDh bit4`): each pixel is a 2-bit pair in both planes.
+    Plane 0's pair is red (high bit) and green (low bit); plane 1's is blue
+    (high) and intensity (low), giving an IRGB index into the 16 colours.
+  - `640×200×4` (`3DDh bit5`): 1 bit per pixel per plane, MSB first;
+    plane 0 is bit 0 and plane 1 bit 1 of an index into the CGA 4-colour
+    palette. (Elliott's prose names the planes the other way round; both
+    emulators' code is followed here.)
+  - `3DDh bit6` swaps the planes as the CPU sees them while a ColorPlus mode
+    and 3D8h graphics are on. The model exchanges the two 16 KB halves of
+    memory when the swap turns on or off, so CPU accesses need no hook.
 - **640×400 mono** [C for the M24/M21 family; M24/M21 Theory of Operation
   p.156]: four 8 KB row-segments at `B8000`, `BA000`, `BC000`, `BE000`.
   Line `n` is in segment `n % 4`; within the segment, row `n // 4`; 80 bytes
@@ -1120,7 +1135,7 @@ extending the models:
 | `3D9` | CGA colour | |
 | `3DA` | CGA status | alternating retrace bits |
 | `3DB` | M19 video control | bit1 640×400 [C]; other bits documented, not rendered |
-| `3DD` | Plantronics plane | bit0 second 16 KB plane [S] |
+| `3DD` | Plantronics ColorPlus | bit4 320×200×16, bit5 640×200×4, bit6 plane swap [S] |
 | `3DE` | M19 mode select 2 | readable latch, reset-cleared [C] |
 | `3DF` | M19 extension latch | write-only; reads `0xFF` [C] |
 | `3F0–3F7` | µPD765 FDC | 3F2 DOR, 3F4 MSR, 3F5 data |
@@ -1224,7 +1239,10 @@ Video.vram() -> bytes
 Video.plane(i) -> bytes
 Video.pixel_640x400(x, y) -> int
 Video.pixel_640x200(x, y) -> int
-Video.pixel_320x200(x, y, four_colour=True) -> int
+Video.pixel_320x200(x, y) -> int
+Video.pixel_640x200x4(x, y) -> int
+Video.colorplus_mode() -> "c16" | "c4hi" | None
+Video.palette4() -> [bg, c1, c2, c3]   # indices into the 16 CGA colours
 
 geometry(machine) -> (cols, rows)
 text_rows(machine) -> list[str]

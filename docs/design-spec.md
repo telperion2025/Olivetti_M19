@@ -63,9 +63,11 @@ CGA core [C]:
   bands at B800:0000/2000. Mode 6: 640x200, 1 bit/pixel, same interleave.
 
 Plantronics Colorplus [C][S]:
-- 32 KB at B8000 via a bank/plane register (port 3DDh, bit 0 selects the
-  second 16 KB plane [S]); 320x200 16-colour and 640x200 4-colour modes are
-  the CGA interleave scheme with two 2-bit pixels-per-byte banks combined.
+- 32 KB at B8000 as two 16 KB planes (B8000, BC000), each in the CGA
+  interleave. Control port 3DDh [S]: bit4 = 320x200x16 (plane 0 = red/green
+  pair, plane 1 = blue/intensity pair), bit5 = 640x200x4 (one bit per plane
+  into the CGA 4-colour palette), bit6 = swap planes for the CPU. Details
+  and sources in reference-manual.md section 6.3.
 
 M19 extension [C BIOS decode; family layout]:
 - Control register at **3DBh**; the BIOS helper F000:F5DD writes

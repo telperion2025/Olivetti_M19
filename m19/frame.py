@@ -8,15 +8,18 @@ written with the standard library's zlib.
 
 Supported surfaces:
 - `mono` 640x400 (M19 3DBh mode)     — 1 bit/pixel, white on black
-- `c2`   640x200                     — 1 bit/pixel
-- `c4`   320x200                     — CGA palette 1 (black/cyan/magenta/white)
-- `c16`  320x200                     — 16-colour CGA/EGA palette
+- `c2`   640x200                     — 1 bit/pixel, foreground from 3D9h
+- `c4`   320x200                     — CGA 4-colour palette from 3D9h/3D8h
+- `c16`  320x200                     — Plantronics ColorPlus, 16 colours
+- `c4hi` 640x200                     — Plantronics ColorPlus, 4 colours in
+  the CGA palette
 - `text` 40/80 columns               — 8x8 glyphs from the PCF3 chargen in
   the 16 CGA colours, with the 6845 row count and row height honoured
   (so the 80x100 "160x100" tweaked mode renders too)
 
 The video model exposes
-`pixel_640x400`/`pixel_320x200` as the readout oracles; this module only
+`pixel_640x400`/`pixel_640x200`/`pixel_320x200`/`pixel_640x200x4` as the
+readout oracles; this module only
 turns those bits into files.
 """
 
@@ -26,8 +29,7 @@ import zlib
 from .display import geometry
 from .video import CGA_TEXT_BASE
 
-# Standard CGA 4-colour palette 1 and the 16-colour CGA/EGA set.
-PALETTE4 = [(0, 0, 0), (0, 170, 170), (170, 0, 170), (170, 170, 170)]
+# The 16 CGA RGBI colours (colour 6 is brown on a real CGA monitor).
 PALETTE16 = [
     (0, 0, 0), (0, 0, 170), (0, 170, 0), (0, 170, 170),
     (170, 0, 0), (170, 0, 170), (170, 85, 0), (170, 170, 170),
@@ -105,18 +107,25 @@ def render_frame(machine):
             out.append([(255, 255, 255) if machine.video.pixel_640x400(x, y)
                         else (0, 0, 0) for x in range(w)])
         return w, h, out
+    video = machine.video
     if kind == "c2":
+        # CGA mode 6: background black, foreground 3D9h bits 0-3 [C].
+        fg = PALETTE16[video.fg_640()]
         out = []
         for y in range(h):
-            out.append([(255, 255, 255) if machine.video.pixel_640x200(x, y)
-                        else (0, 0, 0) for x in range(w)])
-        return w, h, out
-    if kind in ("c4", "c16"):
-        palette = PALETTE4 if kind == "c4" else PALETTE16
-        out = []
-        for y in range(h):
-            out.append([palette[machine.video.pixel_320x200(x, y)]
+            out.append([fg if video.pixel_640x200(x, y) else (0, 0, 0)
                         for x in range(w)])
+        return w, h, out
+    if kind in ("c4", "c16", "c4hi"):
+        if kind == "c16":
+            palette, pixel = PALETTE16, video.pixel_320x200
+        else:
+            palette = [PALETTE16[i] for i in video.palette4()]
+            pixel = (video.pixel_640x200x4 if kind == "c4hi"
+                     else video.pixel_320x200)
+        out = []
+        for y in range(h):
+            out.append([palette[pixel(x, y)] for x in range(w)])
         return w, h, out
     raise ValueError(f"unsupported video mode: {kind}")
 
