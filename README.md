@@ -74,6 +74,30 @@ the full 8M-step boot now takes ~10 s (down from ~23 s after the tick/PIT/DMA
 fast paths). `python3 tools/bench.py` reports a tight-loop and boot rate.
 PyPy is the cheapest next lever; a dispatch-table core is the structural step.
 
+## Mac app
+
+Each push to `main` builds `M19.app` on GitHub Actions (workflow
+`macos-app`, artifact **M19-macOS**), and a `v*` tag attaches
+`M19-macOS.zip` to that GitHub release. The app needs no Python install:
+it bundles the interpreter, Tk, and the ROMs and disks from `roms/` and
+`disks/`. Double-clicking it opens the live window (`--window --scale 2`) on
+the default Getting to Know disk; errors show in a dialog.
+
+The app is ad-hoc signed but not notarised, so the first launch is blocked
+by Gatekeeper. Right-click (Control-click) **M19** → **Open** → **Open**, or
+run `xattr -dr com.apple.quarantine M19.app`. It is built for the runner's
+architecture (Apple Silicon).
+
+From a terminal the bundled binary takes the usual options:
+
+```bash
+M19.app/Contents/MacOS/M19 --disk disks/M19DOS320.b64 --window --scale 2
+```
+
+To build it locally on a Mac with python.org Python (or Homebrew
+`python-tk`): `sh macos/build_app.sh` → `dist/M19.app` and
+`dist/M19-macOS.zip`.
+
 ## Showcase game: Paku Paku
 
 [Paku Paku](https://deathshadow.com/pakuPaku) (Jason M. Knight, 2011) is a

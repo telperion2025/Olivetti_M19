@@ -7,3 +7,5 @@ disks/*.img
 docs/*.pdf
 __pycache__/
 *.pyc
+build/
+dist/
