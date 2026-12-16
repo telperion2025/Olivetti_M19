@@ -77,16 +77,17 @@ PyPy is the cheapest next lever; a dispatch-table core is the structural step.
 ## Mac app
 
 Each push to `main` builds `M19.app` on GitHub Actions (workflow
-`macos-app`, artifact **M19-macOS**), and a `v*` tag attaches
-`M19-macOS.zip` to that GitHub release. The app needs no Python install:
+`macos-app`, artifacts **M19-macOS-arm64** for Apple Silicon and
+**M19-macOS-intel** for Intel Macs), and a `v*` tag attaches both zips to
+that GitHub release. The app needs no Python install:
 it bundles the interpreter, Tk, and the ROMs and disks from `roms/` and
 `disks/`. Double-clicking it opens the live window (`--window --scale 2`) on
 the default Getting to Know disk; errors show in a dialog.
 
 The app is ad-hoc signed but not notarised, so the first launch is blocked
 by Gatekeeper. Right-click (Control-click) **M19** → **Open** → **Open**, or
-run `xattr -dr com.apple.quarantine M19.app`. It is built for the runner's
-architecture (Apple Silicon).
+run `xattr -dr com.apple.quarantine M19.app`. A local build matches the
+architecture of the Python that runs `build_app.sh`.
 
 From a terminal the bundled binary takes the usual options:
 
