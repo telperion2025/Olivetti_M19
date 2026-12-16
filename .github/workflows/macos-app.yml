@@ -1,0 +1,52 @@
+name: macos-app
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+          - runner: macos-15-intel
+            arch: intel
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build M19.app
+        run: |
+          sh macos/build_app.sh
+          mv dist/M19-macOS.zip dist/M19-macOS-${{ matrix.arch }}.zip
+      - name: Check Tk is bundled
+        run: find dist/M19.app -name "_tk_data" -type d | grep -q .
+      - name: Smoke test the bundled emulator (headless boot into DOS from the bundled disk)
+        run: |
+          dist/M19.app/Contents/MacOS/M19 --steps 8000000 --no-autoexec > screen.txt
+          cat screen.txt
+          grep -q "MS-DOS version" screen.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: M19-macOS-${{ matrix.arch }}
+          path: dist/M19-macOS-${{ matrix.arch }}.zip
+      - name: Attach to the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Olivetti M19 emulator $GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" dist/M19-macOS-${{ matrix.arch }}.zip --clobber
