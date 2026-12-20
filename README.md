@@ -8,7 +8,8 @@ the 8-bit `DEC` clobbered CF, so DOS's `GETTHISDRV` read "bad drive", skipped
 `FATREAD`, and divided by `CLUSFAC=0`. Fixed in `cpu8088._grp45`; full trace in
 `docs/step-f3g-divide-overflow-notes.md`. GTK programs render through the CGA
 and M19 640x400 video paths; `--frame out.png` writes the frame (PPM/PNG, no
-dependencies), and `--window` opens a live Tk view. Keys go to the Keyboard
+dependencies), and `--window` opens a live Tk window with menus to insert,
+eject and save disks, paste text, pause, reset and zoom, plus a status bar. Keys go to the Keyboard
 organ as set-1 make codes (letters, digits, punctuation, Enter, Space,
 Backspace, Esc, arrows, F1-F10), paced through a key queue so multi-byte
 shift sequences do not coalesce; uppercase and shifted symbols send
@@ -49,8 +50,8 @@ python3 -m m19 --watch            # same, with the screen drawn as it progresses
 python3 -m m19 --steps 2000000    # quick partial POST (~3 s)
 python3 -m m19 --steps 12000000   # run AUTOEXEC/P0LOGO (640x400 graphics)
 python3 -m m19 --steps 12000000 --frame logo.png   # save the final frame
-python3 -m m19 --window           # live Tk window + keyboard (unlimited)
-python3 -m m19 --window --scale 2 # 1280x800 window
+python3 -m m19 --window           # live window: menus, disks, paste, pause, zoom
+python3 -m m19 --window --scale 2 # 1280x800 window (default: fit the screen)
 python3 -m m19 --window --no-autoexec # clean A> prompt (Enter for date/time)
 python3 -m m19 --disk disks/M19DOS320.b64 --window  # Enter date/time; GWBASIC; RUN "HELLO"
 python3 -m m19 --disk disks/M19DOS320.b64 --disk-b work.img --save-disk-b work.img --window

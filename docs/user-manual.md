@@ -104,9 +104,12 @@ P0LOGO tutorial rather than a bare prompt. Add `--no-autoexec` to hide
 python3 -m m19 --window
 ```
 
-A Tk window opens with the live framebuffer. Type with the host keyboard; the
-emulator maps keys to M19 scancodes. Close the window (or press the window
-manager's close button) to stop. Use `--scale 2` for a larger image.
+A Tk window opens with the live screen, a menu bar and a status bar. Type
+with the host keyboard; the emulator maps keys to M19 scancodes. Everything
+else is in the menus: insert or eject disks, save a changed disk, paste text,
+pause, reset, and zoom. `-w` is short for `--window`. Close the window to
+stop; if a disk has unsaved changes you are asked whether to save it first.
+See [section 5](#5-the-live-window) for details.
 
 ### 3.3 Clean DOS prompt
 
@@ -156,8 +159,8 @@ python3 -m m19 [options]
 | `--no-disk` | off | Leave drive A empty (ROM POST only) |
 | `--no-autoexec` | off | Mark `AUTOEXEC.BAT` deleted in memory and boot to a clean `A>` |
 | `--steps N` | `8000000` headless / unlimited with `--window` | Stop after N CPU instructions |
-| `--window` | off | Open the Tk window |
-| `--scale N` | 0 = auto (2 for 320-wide, else 1) | Window zoom factor |
+| `-w`, `--window` | off | Open the Tk window |
+| `--scale N` | 0 = fit the screen | Window zoom over 640x400 (also View menu) |
 | `--fps N` | `15` | Window refresh rate |
 | `--seconds N` | none | Stop after N wall-clock seconds |
 | `--halt-idle N` | `200000` | Stop after N idle HLT slots |
@@ -210,16 +213,54 @@ python3 -m m19 --window --scale 2
 python3 -m m19 --window --fps 30
 ```
 
-The window renders the current video surface through Tk. Text modes are drawn
-from the M19 character generator; CGA/Plantronics/640x400 graphics are drawn
-as pixels. The title bar shows the active resolution (for example
-`Olivetti M19 — 640x400`).
+The window shows the current video surface, a menu bar and a status bar.
+
+Every video mode is shown at the shape of the M19's 640x400 monitor: 640x200
+modes (80-column text, CGA hi-res, ColorPlus 640x200) are line-doubled and
+320x200 modes (40-column text, CGA/ColorPlus 320x200) are pixel-doubled, so
+text and graphics keep their real proportions. The window then picks the
+largest zoom that fits your screen (`--scale N` or the View menu overrides
+it). **F11** toggles full screen (Esc also leaves it).
+
+**Menus**
+
+| Menu | Items |
+| --- | --- |
+| File | Insert Disk in A:/B: (IMD, raw or `.b64`), Insert Blank Disk in B:, Save Disk A:/B: As…, Eject Disk A:/B:, Save Screenshot… (PNG/PPM), Quit |
+| Edit | Paste Text (types the clipboard into the M19, at the pace the program reads keys), Copy Screen Text |
+| Machine | Pause (**F12**), Reset (cold boot, disks stay in the drives), Send Ctrl+Alt+Del, Send Ctrl+Break |
+| View | Zoom 1×–4×, Full Screen (**F11**), Status Bar |
+| Help | Keyboard and Controls, About |
+
+F10 and Alt+letter belong to the M19 (GW-BASIC uses them), so the menu bar is
+opened with the mouse.
+
+**Status bar**
+
+The status bar shows whether the machine is Running, Paused or Stopped, the
+emulation speed in million instructions per second, the video mode, and the
+disk in each drive. A dot (●) before a drive means its motor is on; a `*`
+after the disk name means it has changes that have not been saved.
+
+**Disks and unsaved changes**
+
+Disks are edited in memory. If you close the window, eject a disk or insert
+another one while a disk has unsaved changes, the window asks whether to save
+it to an image file first. Images are saved as raw 360 KB `.img` files; the
+suggested name sits next to the original. A drive named with `--save-disk` or
+`--save-disk-b` is written to that path automatically on close, as before.
+
+If the emulator hits an error, it stops and says so in a dialog instead of
+closing, so you can still save your disks or reset.
 
 ### 5.1 Keyboard behaviour
 
 - Host key events are translated to **set-1 IBM PC scancodes**.
-- Letters, digits, punctuation, Enter, Space, Backspace, Escape, arrows, and
-  F1–F10 are mapped.
+- Letters, digits, punctuation, Enter, Space, Backspace, Tab, Escape, arrows,
+  Home/End, PgUp/PgDn, Insert/Delete and F1–F10 are mapped.
+- Ctrl and Alt combinations send the Ctrl/Alt make code, the key, and the
+  break code, so Ctrl+C, Ctrl+S and Alt+letter work. Ctrl+Pause sends
+  Ctrl+Break; Pause alone pauses the emulator, as F12 does.
 - Uppercase letters and shifted symbols send an explicit shift make code, the
   key, and a shift break code. This is what makes `"`, `:`, `?`, and uppercase
   text work in DOS and GW-BASIC.
@@ -228,9 +269,10 @@ as pixels. The title bar shows the active resolution (for example
 - The port-0x60 scancode is latched while IRQ1 is being serviced. This matters
   because GW-BASIC's INT 09 handler reads port 0x60 and then chains to DOS and
   the BIOS, all of which must see the same make code.
-- Host modifier keys that do not generate an M19 scancode are ignored.
+- F11 and F12 are host keys (full screen, pause) and are not sent; the M19
+  keyboard has no F11/F12.
 
-The window is intentionally a simple framebuffer + keyboard front end. It does
+The window does
 not emulate the M19's speaker, serial ports beyond the keyboard POST
 handshake, parallel port, or SCSI/hard-disk interface.
 
@@ -406,9 +448,10 @@ Ok
 RUN
 ```
 
-Close the window to stop a looping program. The Tk front end does not
-currently map Ctrl-C/Ctrl-Break; it also does not model key release, auto-repeat,
-Caps Lock, standalone modifiers, or the numeric keypad beyond `KP_Enter`.
+Press Ctrl+C, or use Machine > Send Ctrl+Break, to stop a looping program.
+To enter a longer listing, copy it on the host and use Edit > Paste Text.
+The Tk front end does not model key release, auto-repeat, Caps Lock,
+standalone modifiers, or the numeric keypad beyond `KP_Enter`.
 
 ### 7.3 Editing keys
 
