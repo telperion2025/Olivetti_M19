@@ -24,8 +24,6 @@ Exit codes: 0 ok, 2 bad input/configuration, 3 emulator fault.
 """
 
 import argparse
-import base64
-import binascii
 import sys
 import time
 from pathlib import Path
@@ -36,42 +34,13 @@ from .display import screen_description, text_screen
 from .fat import hide_root_entry
 from .frame import write_frame
 from .live import run_window
+from .media import B64_ALPHABET, blank_floppy, load_floppy, read_artifact  # noqa: F401
 from .rom import RomError
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BIOS = ROOT / "roms" / "bios-27128.bin.b64"
 DEFAULT_CHARGEN = ROOT / "roms" / "pcf3-2764.bin.b64"
 DEFAULT_DISK = ROOT / "disks" / "M19GTK.IMD.b64"
-
-B64_ALPHABET = set(b"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                   b"abcdefghijklmnopqrstuvwxyz0123456789+/=")
-
-
-def read_artifact(path):
-    """Read a raw or base64-encoded artifact. Returns (bytes, encoding)."""
-    data = Path(path).read_bytes()
-    stripped = b"".join(data.split())
-    if stripped and len(stripped) % 4 == 0 and set(stripped) <= B64_ALPHABET:
-        try:
-            return base64.b64decode(stripped, validate=True), "base64"
-        except binascii.Error:
-            pass
-    return data, "raw"
-
-
-def load_floppy(path):
-    """A disk image as raw sectors (IMD decoded, raw passed through)."""
-    data, _ = read_artifact(path)
-    if data[:4] == b"IMD ":
-        return imd.parse(data).to_raw_image()
-    return data
-
-
-def blank_floppy(drive):
-    """An unformatted in-memory image matching the drive geometry [S]."""
-    size = (drive.cylinders * drive.heads * drive.sectors
-            * drive.sector_size)
-    return bytes([0xF6]) * size
 
 
 def install_second_drive(m, path):
@@ -106,7 +75,8 @@ def save_disks(m, args):
         save_disk(m, 1, args.save_disk_b)
 
 
-def build_machine(args):
+def bare_machine(args):
+    """A reset M19 with the ROMs installed and both drives empty."""
     m = M19()
     for path in (args.bios, args.chargen):
         if not Path(path).exists():
@@ -117,6 +87,12 @@ def build_machine(args):
     bios, _ = read_artifact(args.bios)
     chargen, _ = read_artifact(args.chargen)
     m.install_roms(bios, chargen)
+    m.reset()
+    return m
+
+
+def build_machine(args):
+    m = bare_machine(args)
     if not args.no_disk:
         if not Path(args.disk).exists():
             raise FileNotFoundError(f"disk image not found: {args.disk}")
@@ -207,12 +183,12 @@ def parse_args(argv):
                         "8000000 headless, ~10s on CPython to the DOS prompt; "
                         "unlimited with --window. Use 2000000 for a quick "
                         "partial POST, 12000000 to run AUTOEXEC/P0LOGO)")
-    p.add_argument("--window", action="store_true",
+    p.add_argument("-w", "--window", action="store_true",
                    help="open the Tk window (live framebuffer + keyboard); "
                         "requires tkinter")
     p.add_argument("--scale", type=int, default=0,
-                   help="window zoom factor (default: 1 for 640x400, 2 for "
-                        "320x200 surfaces)")
+                   help="window zoom factor over 640x400 (default: fit the "
+                        "screen; also in the window's View menu)")
     p.add_argument("--fps", type=float, default=15.0,
                    help="window refresh rate (default: %(default)s)")
     p.add_argument("--seconds", type=float, default=None,
@@ -238,9 +214,9 @@ def main(argv=None):
         if args.steps is None:
             args.steps = 0 if args.window else 8_000_000
         if args.window:
-            rc = run_window(m, args)
-            save_disks(m, args)
-            return rc
+            # The window saves --save-disk/--save-disk-b itself on close,
+            # and asks about any other changed disk.
+            return run_window(m, args, new_machine=lambda: bare_machine(args))
         last_frame, elapsed, reason = run(m, args)
         save_disks(m, args)
 

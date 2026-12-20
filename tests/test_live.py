@@ -2,7 +2,9 @@
 import unittest
 
 from m19 import M19
-from m19.live import scancodes, typed_scancodes
+from m19.live import (CTRL_BREAK, DriveSlot, bios_keys_waiting,
+                      display_factors, fit_zoom, scancodes, screen_signature,
+                      text_scancodes, typed_scancodes)
 from m19.organs import Keyboard
 
 
@@ -70,6 +72,70 @@ class TestScancodes(unittest.TestCase):
         m.kbd.port_write(0x61, m.kbd.p61 | 0x80)   # ack pulse
         m.kbd.port_write(0x61, m.kbd.p61 & 0x7F)
         self.assertEqual(m.kbd.port_read(0x60), 0xFF)
+
+
+class TestWindowHelpers(unittest.TestCase):
+    """The window's non-GUI logic (Tk itself is not needed)."""
+
+    def test_ctrl_and_alt_wrap_the_key(self):
+        # Tk reports Ctrl+C as char 0x03; the keysym gives the key.
+        self.assertEqual(typed_scancodes("c", "\x03", ctrl=True),
+                         [0x1D, 0x2E, 0x9D])
+        self.assertEqual(typed_scancodes("x", "x", alt=True),
+                         [0x38, 0x2D, 0xB8])
+        self.assertEqual(typed_scancodes("Delete", "", ctrl=True, alt=True),
+                         [0x1D, 0x38, 0xE0, 0x53, 0xB8, 0x9D])
+        self.assertEqual(typed_scancodes("Control_L", "", ctrl=True), [])
+        self.assertEqual(CTRL_BREAK, [0x1D, 0x46, 0xC6, 0x9D])
+
+    def test_paste_text_becomes_keystrokes(self):
+        self.assertEqual(text_scancodes('A=1\r\n'),
+                         [[0x2A, 0x1E, 0xAA], [0x0D], [0x02], [0x1C]])
+        self.assertEqual(text_scancodes("\u00e9"), [])    # no M19 key
+
+    def test_display_keeps_the_640x400_shape(self):
+        self.assertEqual(display_factors(640, 400, 1), (1, 1))
+        self.assertEqual(display_factors(640, 200, 1), (1, 2))   # 80-col text
+        self.assertEqual(display_factors(320, 200, 2), (4, 4))   # 40-col text
+        self.assertEqual(display_factors(640, 200, 2), (2, 4))
+
+    def test_fit_zoom(self):
+        self.assertEqual(fit_zoom(1366, 768), 1)
+        self.assertEqual(fit_zoom(1920, 1080), 2)
+        self.assertEqual(fit_zoom(3840, 2160), 3)
+
+    def test_bios_buffer_count(self):
+        m = M19()
+        for addr, v in ((0x41A, 0x1E), (0x41B, 0), (0x41C, 0x22),
+                        (0x41D, 0)):
+            m.mem.pwrite8(addr, v)
+        self.assertEqual(bios_keys_waiting(m), 2)
+
+    def test_screen_signature_tracks_video_memory(self):
+        m = M19()
+        before = screen_signature(m)
+        m.mem.pwrite8(0xB8000, 0x41)
+        self.assertNotEqual(screen_signature(m), before)
+
+    def test_drive_slot_dirty_tracking(self):
+        m = M19()
+        drive = m.fdc.drives[1]
+        drive.insert(bytes(drive.cylinders * drive.heads * drive.sectors
+                           * drive.sector_size))
+        slot = DriveSlot(1, "work.img", "work.img")
+        slot.mark_clean(drive)
+        self.assertFalse(slot.is_dirty(drive))
+        drive.write_sector(0, 0, 1, bytes([1]) * 512)
+        self.assertTrue(slot.is_dirty(drive))
+        slot.save_path = "work.img"          # saved automatically on close
+        self.assertFalse(slot.is_dirty(drive))
+
+    def test_default_save_name(self):
+        self.assertEqual(DriveSlot(0, path="disks/M19DOS320.b64")
+                         .default_save_name(), "disks/M19DOS320.img")
+        self.assertEqual(DriveSlot(0, path="x/GTK.IMD.b64")
+                         .default_save_name(), "x/GTK.img")
+        self.assertEqual(DriveSlot(1).default_save_name(), "drive-b.img")
 
 
 if __name__ == "__main__":
