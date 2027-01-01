@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Keyboard mapping tests for the Tk window front end (no GUI needed)."""
 import unittest
 

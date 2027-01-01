@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """DOS 3.20 image builder tests — geometry, FAT chains, committed artifact."""
 import base64
 import os

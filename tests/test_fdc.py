@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Tests for the µPD765 FDC + 8237 DMA — M5.1b1, built in gradual steps.
 
 Step A: register behaviour (DOR/MSR), the reset-interrupt storm, drive

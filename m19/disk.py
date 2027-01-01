@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """FAT12 disk editor for the M19's 360 KB images.
 
 Reads/writes the root directory and FAT of a raw image (the same geometry the

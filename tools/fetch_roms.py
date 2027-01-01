@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Fetch the Olivetti M19 ROMs (and optionally the GTK disk) into the repo.
 
 The Olivetti BIOS and character-generator ROMs are copyrighted and are not

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """iAPX timing ledger tests — table values, EA adders, CPU recording."""
 import unittest
 

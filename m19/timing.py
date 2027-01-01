@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """iAPX 86/88 instruction-cost ledger (diagnostic).
 
 The M19 machine's PIT uses the coarse per-step cycle estimate in

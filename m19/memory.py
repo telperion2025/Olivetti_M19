@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """1 MB physical memory with 8088 segment:offset semantics, for the M19.
 
 [C] 8088 doctrine: physical = (seg << 4) + off, 20-bit wrap; 8-bit external bus

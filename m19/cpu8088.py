@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """8088 CPU core — from-scratch interpreter for the Olivetti M19 (M5.1a).
 
 Doctrine: documented reconstruction. The base 8088/8086 instruction set is

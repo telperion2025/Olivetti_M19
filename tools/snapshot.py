@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Boot a program on the GTK disk and write its final video frame.
 
 Example (from m-19/):

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Tests for the ImageDisk parser — M5.1b.
 
 Runs against the REAL "M19 Getting to Know" dump, decoded on the fly from

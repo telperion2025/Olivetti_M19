@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Framebuffer output tests — PPM/PNG for the M19 video modes.
 
 Covers the 640x400 mono layout (the M19 3DBh mode used by the GTK menu),

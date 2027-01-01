@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """FAT12 root-directory helpers for the M19's 360 KB floppy images.
 
 Only what the diagnostics need today: locate a root-directory entry and mark

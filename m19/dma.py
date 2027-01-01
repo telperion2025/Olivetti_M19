@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Intel 8237 DMA controller model — M19 M5.1b1, for the FDC DRQ2 path.
 
 PC/XT doctrine [C]: channels 0-3 (byte transfers on the XT's 8088), FDC on

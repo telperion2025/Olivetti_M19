@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Benchmark the M19 core: tight JMP loop and a real BIOS/disk boot.
 
 Run from m-19/ or anywhere:

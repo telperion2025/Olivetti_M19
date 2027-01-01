@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Build disks/M19DOS320.b64 from the uploaded DOS 3.20 + GW-BASIC files.
 
 Run from m-19/ (or anywhere): python3 tools/mkdos320.py

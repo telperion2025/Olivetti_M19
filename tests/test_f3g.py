@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """F3g harness — call MSDOS.SYS routines directly at their load segment.
 
 The real MSDOS.SYS (from disks/M19GTK.IMD.b64) is loaded at segment 019E and

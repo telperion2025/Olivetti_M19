@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """FAT12 disk editor tests: list, extract, add, remove, free space."""
 import base64
 import os

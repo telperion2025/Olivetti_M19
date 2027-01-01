@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Build a bootable 360 KB FAT12 image for the M19 from extracted DOS files.
 
 The M19's GTK boot sector loads `IO.SYS` + `MSDOS.SYS` by name; the uploaded

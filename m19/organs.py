@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Minimal documented organs for the M19 build (M5.1a). All [S]-stub level:
 present enough behaviour to run conformance programs, no full hardware
 modelling yet. See design-spec.md honest non-goals."""

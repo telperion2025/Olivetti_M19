@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M5.1b0 tests — ROM identification, BIOS mapping, real reset, chargen.
 
 The ROM images live base64-encoded in m-19/roms/ (archive.org item

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Headless text-screen readout — the CLI's display, also usable as a test oracle.
 
 The M19's CGA text plane lives at B8000h as (character, attribute) pairs.

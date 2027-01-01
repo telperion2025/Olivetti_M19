@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Build a Paku Paku demo diskette for the M19.
 
 Paku Paku (Jason M. Knight, 2011) is a Pac-Man-style game for a 4.77 MHz

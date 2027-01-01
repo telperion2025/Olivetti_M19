@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """ImageDisk (.IMD) floppy image parser — M19 M5.1b.
 
 Format reference: Dave Dunfield's ImageDisk 1.18 spec, verified empirically
