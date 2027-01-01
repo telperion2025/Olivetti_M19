@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M5.1 review-round-2 edge tests — 8088 CPU core, PIC, PIT, port I/O.
 
 Companion to test_cpu.py: boundary conditions of the instruction groups the

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Tk window front end — live screen + keyboard for the M19.
 
 The emulator stays headless; this module only turns the current frame into a

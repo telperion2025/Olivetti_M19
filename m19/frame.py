@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Framebuffer image output — PPM/PNG for the M19's video modes.
 
 The text runner (`python3 -m m19`) covers text modes; this module renders the

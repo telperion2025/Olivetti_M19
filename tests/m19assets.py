@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Locations of the copyrighted artifacts the tests can use when present.
 
 The Olivetti ROMs and the Getting to Know disk are not distributed with the

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Paku Paku demo-disk recipe (tools/mkpaku.py) on a synthetic 360 KB disk."""
 import struct
 import sys

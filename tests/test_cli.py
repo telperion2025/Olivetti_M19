@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """CLI and headless-display tests — `python3 -m m19`.
 
 The CLI is the project's first user-facing surface. These tests cover the

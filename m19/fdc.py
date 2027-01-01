@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """NEC µPD765 / Intel 8272A floppy-disk controller model — M19 M5.1b1.
 
 PC/XT doctrine wiring [C, the M19 is an XT-class machine with a standard

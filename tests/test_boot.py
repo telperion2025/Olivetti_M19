@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M5.1b2 F1(a)/(d): the real BIOS boot-strap INT 13h AH=02 read.
 
 Boots the real machine (BIOS ROM + GTK disk, decoded on the fly) with

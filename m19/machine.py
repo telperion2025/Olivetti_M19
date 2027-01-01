@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M19 machine: CPU + memory + organs + port bus, for M5.1a.
 
 The port bus follows PC/XT doctrine [C]: PIT 0x40-0x43, PIC 0x20-0x21, PPI

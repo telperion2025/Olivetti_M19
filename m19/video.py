@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M19 video: CGA core + Plantronics Colorplus + the 640x400 mono mode.
 
 Sources and confidence marks in resources.md / design-spec.md. Summary:

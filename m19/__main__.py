@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Headless M19 runner: boot the real BIOS and dump the text screen.
 
 From m-19/:

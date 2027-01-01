@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M5.1a tests — M19 video: CGA modes, Plantronics, the 640x400 mode.
 
 Sources: CGA modes are IBM doctrine [C]; the M19 extension register 3DBh is

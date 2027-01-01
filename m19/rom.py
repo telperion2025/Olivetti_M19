@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M19 ROM support — BIOS + character generator (M5.1b0).
 
 Sources (both obtained 2026-11-27):

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """Inspect/edit an M19 FAT12 image (list, extract, add, remove).
 
 Examples (from m-19/):

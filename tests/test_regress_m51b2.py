@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M5.1b2 regression tests — bugs found by the real M19 BIOS POST.
 
 Each test cites the BIOS evidence that exposed it:

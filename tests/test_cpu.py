@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """M5.1a conformance tests — 8088 CPU core.
 
 Every test cites its source: the base 8088 instruction semantics are iAPX

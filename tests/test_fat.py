@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Andrew Christison. MIT licence, see LICENSE.
 """FAT12 root-directory helper tests (in-memory disk diagnostics)."""
 import base64
 import os
